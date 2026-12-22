@@ -1,0 +1,10 @@
+[
+  { "name": "01_neutral", "js": "clickText('Neutral')" },
+  { "name": "02_neutral_settled", "js": "1" },
+  { "name": "03_no_bag", "js": "clickText('No Bag')" },
+  { "name": "04_no_bag_settled", "js": "1" },
+  { "name": "05_no_hoodie", "js": "clickText('No Hoodie')" },
+  { "name": "06_no_hoodie_settled", "js": "1" },
+  { "name": "07_base_body", "js": "clickText('Base Body')" },
+  { "name": "08_base_body_settled", "js": "1" }
+]

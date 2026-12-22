@@ -1,0 +1,7 @@
+[
+  { "name": "toggle_neutral", "js": "clickText('Neutral')" },
+  { "name": "toggle_no_bag", "js": "clickText('No Bag')" },
+  { "name": "toggle_no_hoodie", "js": "clickText('No Hoodie')" },
+  { "name": "toggle_socks_only", "js": "clickText('Socks Only')" },
+  { "name": "toggle_base_body", "js": "clickText('Base Body')" }
+]

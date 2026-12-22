@@ -1,0 +1,5 @@
+[
+  { "name": "fresh_neutral", "js": "clickText('Neutral')" },
+  { "name": "fresh_no_bag", "js": "clickText('No Bag')" },
+  { "name": "fresh_base_body", "js": "clickText('Base Body')" }
+]

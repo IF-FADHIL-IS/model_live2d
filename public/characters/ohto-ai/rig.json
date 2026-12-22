@@ -172,10 +172,10 @@
       "meshRows": 18,
       "src": "./characters/ohto-ai/parts/leg_R.png",
       "bounds": {
-        "x": 123,
-        "y": 534,
-        "w": 93,
-        "h": 581
+        "x": 122,
+        "y": 533,
+        "w": 94,
+        "h": 583
       },
       "visible": true,
       "opacity": 1
@@ -194,10 +194,10 @@
       "meshRows": 18,
       "src": "./characters/ohto-ai/parts/leg_L.png",
       "bounds": {
-        "x": 219,
+        "x": 220,
         "y": 529,
         "w": 117,
-        "h": 586
+        "h": 587
       },
       "visible": true,
       "opacity": 1
@@ -216,10 +216,10 @@
       "meshRows": 8,
       "src": "./characters/ohto-ai/parts/sock_R.png",
       "bounds": {
-        "x": 126,
-        "y": 848,
-        "w": 73,
-        "h": 113
+        "x": 131,
+        "y": 905,
+        "w": 67,
+        "h": 63
       },
       "visible": true,
       "opacity": 1
@@ -238,10 +238,10 @@
       "meshRows": 8,
       "src": "./characters/ohto-ai/parts/sock_L.png",
       "bounds": {
-        "x": 263,
-        "y": 849,
-        "w": 75,
-        "h": 112
+        "x": 272,
+        "y": 902,
+        "w": 66,
+        "h": 66
       },
       "visible": true,
       "opacity": 1
@@ -260,9 +260,9 @@
       "meshRows": 8,
       "src": "./characters/ohto-ai/parts/shoe_R.png",
       "bounds": {
-        "x": 140,
+        "x": 139,
         "y": 951,
-        "w": 76,
+        "w": 77,
         "h": 164
       },
       "visible": true,
@@ -282,9 +282,9 @@
       "meshRows": 8,
       "src": "./characters/ohto-ai/parts/shoe_L.png",
       "bounds": {
-        "x": 206,
+        "x": 271,
         "y": 951,
-        "w": 140,
+        "w": 75,
         "h": 164
       },
       "visible": true,
@@ -836,9 +836,9 @@
       "meshRows": 10,
       "src": "./characters/ohto-ai/parts/hair_side_R.png",
       "bounds": {
-        "x": 111,
+        "x": 113,
         "y": 41,
-        "w": 80,
+        "w": 78,
         "h": 142
       },
       "visible": true,
@@ -861,7 +861,7 @@
         "x": 245,
         "y": 41,
         "w": 66,
-        "h": 138
+        "h": 137
       },
       "visible": true,
       "opacity": 1

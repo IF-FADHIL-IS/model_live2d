@@ -7,7 +7,9 @@ import { createAtomicPackWriter } from '../../../scripts/rigkit/index.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
 const layersDir = path.join(here, 'layers3');
-const target = path.join(root, 'public', 'characters', 'ohto-ai');
+const target = process.env.OUTO_PACK_TARGET
+  ? path.resolve(process.env.OUTO_PACK_TARGET)
+  : path.join(root, 'public', 'characters', 'ohto-ai');
 
 const W = 403;
 const H = 1183;
