@@ -148,6 +148,8 @@ const rig = writer.commit({
   eyeRCenter: eyeR,
   eyeLCenter: eyeL,
   mouthCenter: mouth,
+  faceTurn: { chinHeight: 1.0, hairModel: 'analytic', fairOutline: 1 },
+  headRange: { x: 0.8, y: 0.8, z: 1 },
   bust: false,
 }, path.join(here, 'sanity_composite3.png'));
 

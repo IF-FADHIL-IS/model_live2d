@@ -17,7 +17,9 @@
     "bangsShadow": {
       "alpha": 0.17,
       "offsetY": 9
-    }
+    },
+    "frontHairUnified": true,
+    "hairRootPin": { "at": [215, 30], "kind": "bangs", "band": 20 }
   },
   "expressions": [
     { "id": "no-hoodie", "name": "No Hoodie", "nameZh": "无卫衣", "accent": "#F59E0B", "partVisibility": { "jacket_torso": false, "arm_R": false, "arm_L": false, "hood": false, "hood_strings": false, "pocket": false } },

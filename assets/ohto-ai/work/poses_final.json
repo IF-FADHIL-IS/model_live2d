@@ -1,0 +1,106 @@
+[
+  {
+    "name": "00_manual",
+    "js": "(() => { const b=[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Manual'); if(!b) return 'no-manual'; b.click(); return 'manual'; })()"
+  },
+  {
+    "name": "00_manual_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_depan-saja",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[1].click(); return b[1].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_depan-saja_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_kiri",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[3].click(); return b[3].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_kiri_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_kanan",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[5].click(); return b[5].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_kanan_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_atas",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[7].click(); return b[7].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_atas_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_bawah",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[4].click(); return b[4].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_bawah_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_kiri-atas",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[0].click(); return b[0].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_kiri-atas_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_kanan-atas",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[2].click(); return b[2].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_kanan-atas_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_kiri-bawah",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[6].click(); return b[6].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_kiri-bawah_settled",
+    "js": "1"
+  },
+  {
+    "name": "dir_kanan-bawah",
+    "js": "(() => { const gs=[...document.querySelectorAll('[role=group]')]; const g=gs.find(e=>/^head$/i.test((e.getAttribute('aria-label')||'').trim())); if(!g) return 'no-head-group'; const b=[...g.querySelectorAll('button')]; if(b.length<9) return 'buttons:'+b.length; b[8].click(); return b[8].getAttribute('aria-label'); })()"
+  },
+  {
+    "name": "dir_kanan-bawah_settled",
+    "js": "1"
+  },
+  {
+    "name": "tog_neutral",
+    "js": "(() => { const b=[...document.querySelectorAll('button')].find(e=>(e.textContent||'').trim()==='Neutral'); if(!b) return 'no'; b.click(); return 'ok'; })()"
+  },
+  {
+    "name": "tog_neutral_settled",
+    "js": "1"
+  },
+  {
+    "name": "tog_no_bag",
+    "js": "(() => { const b=[...document.querySelectorAll('button')].find(e=>(e.textContent||'').trim()==='No Bag'); if(!b) return 'no'; b.click(); return 'ok'; })()"
+  },
+  {
+    "name": "tog_no_bag_settled",
+    "js": "1"
+  },
+  {
+    "name": "tog_base_body",
+    "js": "(() => { const b=[...document.querySelectorAll('button')].find(e=>(e.textContent||'').trim()==='Base Body'); if(!b) return 'no'; b.click(); return 'ok'; })()"
+  },
+  {
+    "name": "tog_base_body_settled",
+    "js": "1"
+  }
+]

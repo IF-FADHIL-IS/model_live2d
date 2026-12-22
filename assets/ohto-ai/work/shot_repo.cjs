@@ -16,7 +16,8 @@ const poses = JSON.parse(fs.readFileSync(posesFile, 'utf8'));
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(LOG, `start url=${url} poses=${poses.length}\n`);
-process.on('uncaughtException', (e) => log(`uncaught ${e.stack}`));
+process.on('uncaughtException', (e) => { log(`uncaught ${e.stack}`); try { app.quit(); } catch {} });
+setTimeout(() => { log('watchdog quit'); try { app.quit(); } catch { process.exit(1); } }, 180000).unref?.();
 
 app.commandLine.appendSwitch('disable-http-cache');
 app.whenReady().then(async () => {

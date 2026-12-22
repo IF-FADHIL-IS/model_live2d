@@ -231,3 +231,122 @@ Tindakan pemilik: buka log Actions, pastikan kedua secret terisi, pastikan akun
 mendukung Durable Objects, dan tambahkan `wrangler` sebagai devDependency atau
 pin `wranglerVersion` di action bila errornya "wrangler not found". Token/secret
 tidak dibuat atau diubah dari sini.
+
+---
+
+# Revisi 3 - penyempurnaan Live2D & head turn (2026-12-23)
+
+## 1. Kondisi awal
+- Rig sudah punya 39 bagian tetapi belum punya `faceTurn` maupun `head9Axis`.
+- UI menampilkan "3-Axis" fallback (`deriveRigCapabilities` mengembalikan
+  `head9Axis:false` karena tidak ada deformer head / `angleOpacity`).
+- Uji 9 arah pada kondisi awal: pada yaw kiri/kanan wajah terbelah, satu mata
+  hilang, mulut hilang, dan helaian rambut terlepas dari kepala.
+- `back_hair` ternyata hanya cincin fragmen tipis yang terpisah, penyebab utama
+  artefak rambut saat menoleh.
+
+## 2. Referensi yang diperiksa
+Kesebelas file di `reference-pack/` diperiksa secara visual/teknis:
+`00_ORIGINAL_OHTO_AI_REFERENCE.webp`, `01_AI_CONCEPT_MASTER_REFERENCE.png`,
+`02_AI_CONCEPT_ANGLE_AND_LAYER_GUIDE.png`,
+`03_AI_CONCEPT_HEAD_TURN_AND_VARIATIONS.png`,
+`04_AI_CONCEPT_COMPLETE_TURNAROUND_AND_RIGGING.png`,
+`05_AI_CONCEPT_EXPRESSIONS_HAIR_AND_OUTFITS.png`,
+`README_PAKET_REFERENSI_OHTO_AI.txt`, `ADDENDUM_REFERENSI_KONSEP.txt`,
+`ohto-ai-character-design.png`, `ohto-ai-reference.webp`,
+`ohto-ai-layer-separation-guide.png`.
+Catatan: file 00 dan `ohto-ai-reference.webp` adalah ilustrasi yang sama
+(resolusi berbeda; 1211x1299 vs 736x1041). Identitas asli tetap menjadi acuan
+utama; lembar konsep AI hanya dipakai sebagai panduan.
+
+## 3. File yang diubah dan alasannya
+- `public/characters/ohto-ai/rig.json`: menambah `faceTurn`
+  `{chinHeight:1.0, hairModel:"analytic", fairOutline:1}` dan `headRange`
+  `{x:0.8,y:0.8,z:1}`.
+- `src/characters/ohto-ai/pack.json`: `render.frontHairUnified:true` dan
+  `render.hairRootPin {at:[215,30], kind:"bangs", band:20}`.
+- `assets/ohto-ai/work/assemble_pack3.mjs`: menulis konfigurasi di atas.
+- `assets/ohto-ai/work/refine_layers.py`: perluasan leher dan rekonstruksi
+  `back_hair`.
+- `assets/ohto-ai/work/layers3/*.png` dan
+  `public/characters/ohto-ai/parts/*.png`: `back_hair` dan `body_inner`
+  dibangun ulang; beberapa layer lain ikut tersentuh smoothing pass.
+- Backup: `assets/ohto-ai/work/backup/rig.before-faceTurn.json`,
+  `pack.before.json`.
+
+## 4. Perbaikan wajah, rambut, mata, ekspresi
+- Wajah: tidak ada perubahan destruktif pada `face_base`; oval, mata amber
+  (kanan) dan biru (kiri), hidung, dan mulut dipertahankan.
+- Rambut: `back_hair` kini massa rambut utuh (bukan fragmen) dari siluet
+  kepala+bangs+side lock yang ada; `hairRootPin` menahan akar poni.
+- Mata: tidak ada lagi mata yang hilang atau menempel di posisi salah pada 9
+  arah; iris tetap terpisah dan di-clip oleh sclera.
+- Ekspresi: seluruh preset yang tersedia tetap berfungsi (Neutral, Happy,
+  Focused, Wink, Sleepy, Shy Pout, Starry, Smug, vokal A/I/U/E/O).
+
+## 5. Implementasi faceTurn dan head9Axis
+- `faceTurn` (renderer `banana-live2d-player`) adalah deformasi prosedural:
+  proyeksi wajah 2.5D (skull/HeadSolid), penempatan fitur, jaw, leher, dan
+  model rambut. Ini yang diimplementasikan.
+- `head9Axis` adalah pohon deformer keyform terpisah (`HeadTurnConfig`,
+  `version:1`, `deformers`, `parallaxScale`). Rig Ohto Ai belum memiliki tree
+  ini. Membuat tree keyform penuh secara manual berisiko merusak rig, jadi
+  tidak dikarang; toggle UI tetap menampilkan label 3-Axis fallback, tetapi
+  deformasi prosedural `faceTurn` tetap aktif di renderer.
+- `headRange` 0.8 membatasi amplitudo agar distorsi ekstrem berkurang tanpa
+  mematikan perspektif.
+- Percobaan `hairModel:"keyform"` terbukti jauh lebih buruk (tepi bergaris &
+  patah); `analytic` dipertahankan.
+
+## 6. Hasil pengujian 9 arah kepala
+Diuji di aplikasi berjalan (Electron + dev server) dengan tombol 9 arah:
+depan, kiri, kanan, atas, bawah, kiri-atas, kanan-atas, kiri-bawah,
+kanan-bawah (plus `_settled` karena capture hidden-window tertinggal satu frame).
+Hasil: wajah utuh dengan dua mata dan mulut di semua arah, tidak ada celah
+transparan yang terlihat, tidak ada helaian rambut terlepas, leher tersambung.
+Sisa minor: tambalan kulit kecil di ubun-ubun pada putaran ekstrem, mata jauh
+sedikit melebar, volume rambut belakang masih agak menggumpal.
+
+## 7. Hasil pengujian toggle tas dan hoodie
+- Tas ON: tali dan tas tampil normal.
+- Tas OFF: tas dan seluruh tali hilang, hoodie kuning utuh, tidak ada bekas
+  tali/lubang transparan (area di bawah tali direkonstruksi; bunga dipulihkan).
+- No Hoodie: hoodie hilang, tetapi cincin hem zaitun di bagian atas shorts
+  hampir seluruhnya dibersihkan.
+- Base Body: seluruh pakaian/aksesori mati, badan dasar tetap; sisa kecil biru
+  di pinggul masih ada.
+
+## 8. Hasil build dan pengujian otomatis
+| Pemeriksaan | Hasil |
+| --- | --- |
+| audit-layers | PASS (0 error, 2 warning: eye framing full-body; overlap jacket/pocket disengaja) |
+| check:packs | PASS (32 paket) |
+| check-perf-budget | PASS (0 error keras) |
+| check-physics | PASS |
+| build | PASS |
+| test | 726 tes: 719 lulus, 3 gagal (lingkungan), 4 dilewati |
+
+Tiga kegagalan sudah ada sebelumnya: 2x `ciScripts` karena checkout Windows
+CRLF, 1x symlink karena butuh Developer Mode. Tidak ada regresi baru.
+
+## 9. Lokasi screenshot pengujian
+- `assets/ohto-ai/work/final_review/head9_final/` - 9 arah + toggle final.
+- `assets/ohto-ai/work/final_review/head9_final_grid.png` - grid 9 arah.
+- `assets/ohto-ai/work/final_review/head9_baseline/` - kondisi sebelum.
+- `assets/ohto-ai/work/final_review/head_zoom/` - zoom wajah per percobaan.
+- `assets/ohto-ai/work/final_review/hairdiag5/` - isolasi per layer rambut.
+
+## 10. Masalah yang masih tersisa
+- Tangan kiri terpotong tepi kanvas (batas ilustrasi sumber).
+- Tambalan kulit ubun-ubun pada yaw/pitch ekstrem dan mata jauh yang melebar.
+- Volume `back_hair` masih blobby; belum dipecah menjadi strand ber-physics.
+- Tanpa layer alis terpisah dan ahoge terpisah (desain asli menutupinya).
+- Profil penuh 90 derajat belum didukung; 9 arah di sini adalah -30/0/+30.
+
+## 11. Belum dapat diselesaikan dan alasannya
+- `head9Axis` deformer tree: perlu authoring keyform bertingkat; tidak aman
+  dikarang tanpa tool rigging khusus.
+- Tracking webcam dan lip-sync audio: perlu kamera/mikrofon.
+- Rekonstruksi detail yang tidak ada di ilustrasi: hanya dilakukan konservatif.
+
+Tidak ada operasi Git yang dijalankan selama revisi ini.

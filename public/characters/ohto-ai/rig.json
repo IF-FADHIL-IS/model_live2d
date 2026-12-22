@@ -22,6 +22,16 @@
     216,
     140
   ],
+  "faceTurn": {
+    "chinHeight": 1,
+    "hairModel": "analytic",
+    "fairOutline": 1
+  },
+  "headRange": {
+    "x": 0.8,
+    "y": 0.8,
+    "z": 1
+  },
   "bust": false,
   "canvasWidth": 403,
   "canvasHeight": 1183,
@@ -40,10 +50,10 @@
       "meshRows": 9,
       "src": "./characters/ohto-ai/parts/back_hair.png",
       "bounds": {
-        "x": 110,
-        "y": 15,
-        "w": 203,
-        "h": 179
+        "x": 113,
+        "y": 3,
+        "w": 198,
+        "h": 212
       },
       "visible": true,
       "opacity": 1
@@ -84,10 +94,10 @@
       "meshRows": 14,
       "src": "./characters/ohto-ai/parts/body_inner.png",
       "bounds": {
-        "x": 195,
-        "y": 143,
-        "w": 41,
-        "h": 71
+        "x": 189,
+        "y": 137,
+        "w": 53,
+        "h": 83
       },
       "visible": true,
       "opacity": 1

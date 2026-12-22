@@ -268,4 +268,42 @@ for name in ["hair_bangs", "hair_side_R", "hair_side_L", "back_hair"]:
     a = clean_specks(a, min_size=10)
     save(name, a)
 
+# ------------------------------------------------------------------ neck backing
+# Extend the neck up behind the jaw and a little sideways so a head turn can
+# never open a background gap between the chin and the collar.
+neck = load("body_inner")
+nm = neck[..., 3] > 10
+nm2 = ndimage.binary_dilation(nm, disk(6)) & (YY < 228) & (XX > 178) & (XX < 252)
+if nm.any():
+    idx = ndimage.distance_transform_edt(~nm, return_distances=False, return_indices=True)
+    near = neck[idx[0], idx[1]]
+    neck[nm2] = near[nm2]
+save("body_inner", neck)
+
+# ------------------------------------------------------------------ back hair
+# The extracted back hair was a ring of detached fragments, which fly away
+# from the head on a turn. Rebuild it as one solid mass behind the head from
+# the existing face + front-hair silhouette (identity-preserving).
+face = load("face_base")[..., 3] > 10
+front = (
+    (load("hair_bangs")[..., 3] > 10)
+    | (load("hair_side_L")[..., 3] > 10)
+    | (load("hair_side_R")[..., 3] > 10)
+)
+head = ndimage.binary_fill_holes(ndimage.binary_closing(face | front, disk(6)))
+head &= YY < 235
+nape = (((XX - 215) / 34.0) ** 2 + ((YY - 182) / 30.0) ** 2 <= 1) & (YY > 150)
+mass = ndimage.binary_fill_holes(ndimage.binary_closing(head | nape, disk(2)))
+mass &= (XX > 95) & (XX < 320) & (YY < 240)
+bangs = load("hair_bangs")
+bm = (bangs[..., 3] > 200) & (bangs[..., :3].mean(axis=2) < 120)
+col = np.median(bangs[bm][:, :3], axis=0) if bm.any() else np.array([26, 32, 78])
+rgb_back = np.tile(col, (H, W, 1))
+shade = np.clip((YY - 80) / 160.0, 0, 1)[..., None]
+rgb_back = rgb_back * (1 - 0.22 * shade)
+out = np.zeros((H, W, 4), np.float32)
+out[..., :3] = rgb_back
+out[..., 3] = smooth_alpha(mass, sigma=1.2, lo=0.30, hi=0.60)
+save("back_hair", out)
+
 print("done")
