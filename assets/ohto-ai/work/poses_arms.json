@@ -1,0 +1,10 @@
+[
+  {"name":"arms_both_up","js":"set(['Left Arm',1,'Right Arm',1,'Head Yaw (X)',0,'Head Pitch (Y)',0,'Head Roll (Z)',0,'Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0])"},
+  {"name":"arms_both_down","js":"set(['Left Arm',-1,'Right Arm',-1,'Head Yaw (X)',0,'Head Pitch (Y)',0,'Head Roll (Z)',0,'Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0])"},
+  {"name":"arms_R_up","js":"set(['Left Arm',0,'Right Arm',1,'Head Yaw (X)',0,'Head Pitch (Y)',0,'Head Roll (Z)',0,'Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0])"},
+  {"name":"arms_L_up","js":"set(['Left Arm',1,'Right Arm',0,'Head Yaw (X)',0,'Head Pitch (Y)',0,'Head Roll (Z)',0,'Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0])"},
+  {"name":"head_yaw_L","js":"set(['Head Yaw (X)',-30,'Head Pitch (Y)',0,'Head Roll (Z)',0,'Left Arm',0,'Right Arm',0,'Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0])"},
+  {"name":"head_pitch_down","js":"set(['Head Yaw (X)',0,'Head Pitch (Y)',-30,'Head Roll (Z)',0,'Left Arm',0,'Right Arm',0,'Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0])"},
+  {"name":"happy","js":"set(['Left Eye Open',0.3,'Right Eye Open',0.3,'Mouth Open',0.5,'Smile / Pout',1,'Head Roll (Z)',5])"},
+  {"name":"surprised","js":"set(['Left Eye Open',1,'Right Eye Open',1,'Mouth Open',0.9,'Funnel (O)',0.6,'Brow Left (Y)',0.6,'Brow Right (Y)',0.6])"}
+]

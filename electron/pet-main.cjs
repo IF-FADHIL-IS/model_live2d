@@ -1,0 +1,1043 @@
+'use strict';
+
+const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen, session } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+  getDefaultBounds,
+  scaleBoundsFromBottomCenter,
+  scaleBoundsFromTopLeft,
+  validateBoundsOnDisplays,
+} = require('./petBounds.cjs');
+const {
+  createPlatformInput,
+  resolveLockedPassthroughState,
+  shouldForwardLockedMouseEvents,
+} = require('./petInput.cjs');
+const { applyPetBackgroundThrottling } = require('./petThrottling.cjs');
+
+let platformInput = null;
+let win32Api = null;
+let lockedForwardFallback = false;
+
+/**
+ * Strip Windows 11 DWM non-client caption bar / border / rounded-corner artifacts
+ * on transparent frameless Electron windows (forces WS_POPUP + DWMNCRP_DISABLED).
+ */
+function applyWin32FramelessFix(targetWin, forceDwm = false) {
+  if (!win32Api || !targetWin || targetWin.isDestroyed()) return;
+  try {
+    const hwndBuf = targetWin.getNativeWindowHandle();
+    const hwnd =
+      hwndBuf.length === 8 ? hwndBuf.readBigUInt64LE(0) : BigInt(hwndBuf.readUInt32LE(0));
+
+    const GWL_STYLE = -16;
+    const GWL_EXSTYLE = -20;
+    const WS_POPUP = 0x80000000;
+    const REMOVE_STYLE = 0x00cf0000; // WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX
+    const WS_EX_TOOLWINDOW = 0x00000080;
+    const WS_EX_APPWINDOW = 0x00040000;
+    const WS_EX_NOACTIVATE = 0x08000000;
+
+    const curStyle = win32Api.GetWindowLongW(hwnd, GWL_STYLE) >>> 0;
+    const desiredStyle = ((curStyle & ~REMOVE_STYLE) | WS_POPUP) >>> 0;
+    let styleChanged = false;
+    if (curStyle !== desiredStyle) {
+      win32Api.SetWindowLongW(hwnd, GWL_STYLE, desiredStyle | 0);
+      styleChanged = true;
+    }
+
+    const curEx = win32Api.GetWindowLongW(hwnd, GWL_EXSTYLE) >>> 0;
+    const desiredEx = ((curEx & ~WS_EX_APPWINDOW) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) >>> 0;
+    if (curEx !== desiredEx) {
+      win32Api.SetWindowLongW(hwnd, GWL_EXSTYLE, desiredEx | 0);
+      styleChanged = true;
+    }
+
+    if (forceDwm || styleChanged) {
+      win32Api.DwmSetWindowAttribute(hwnd, 2, [1], 4); // DWMWA_NCRENDERING_POLICY = DWMNCRP_DISABLED
+      win32Api.DwmSetWindowAttribute(hwnd, 33, [1], 4); // DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_DONOTROUND
+      win32Api.DwmSetWindowAttribute(hwnd, 34, [0xfffffffe], 4); // DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE
+      win32Api.SetWindowPos(
+        hwnd,
+        0n,
+        0,
+        0,
+        0,
+        0,
+        0x0020 | 0x0002 | 0x0001 | 0x0004 | 0x0010 // SWP_FRAMECHANGED | NOMOVE | NOSIZE | NOZORDER | NOACTIVATE
+      );
+    }
+  } catch {
+    // Ignore Win32 interop failures on unsupported platforms
+  }
+}
+
+function getArgValue(prefix, fallback = '') {
+  const match = process.argv.find((arg) => arg.startsWith(prefix));
+  return match ? match.slice(prefix.length) : fallback;
+}
+
+const TARGET_URL = getArgValue('--url=', 'http://127.0.0.1:5179/?mode=pet');
+const ALLOWED_ORIGIN = getArgValue('--origin=', 'http://127.0.0.1:5179');
+const INITIAL_CHARACTER = getArgValue('--character=', 'langcore');
+const CAPTURE_PROTECTION_SUPPORTED =
+  process.platform === 'win32' || process.platform === 'darwin';
+const MAX_RENDERER_RELOADS = 4;
+const RELOAD_BACKOFF_BASE_MS = 1000;
+const RELOAD_BACKOFF_MAX_MS = 15000;
+const loggedWarnings = new Set();
+let captureProtectionDisabled = false;
+
+function warnLog(message) {
+  if (typeof process !== 'undefined' && process.stderr && typeof process.stderr.write === 'function') {
+    process.stderr.write(message);
+  }
+}
+
+function warnOnce(key, message) {
+  if (loggedWarnings.has(key)) return;
+  loggedWarnings.add(key);
+  warnLog(message);
+}
+
+function isCaptureProtectionAvailable() {
+  return CAPTURE_PROTECTION_SUPPORTED && !captureProtectionDisabled;
+}
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+  process.exit(0);
+}
+
+// Cross-platform optional FFI via koffi (Win32 user32/dwmapi, macOS CoreGraphics, Linux X11)
+platformInput = createPlatformInput();
+win32Api = platformInput.win32Api;
+lockedForwardFallback = shouldForwardLockedMouseEvents({
+  platform: process.platform,
+  hasNativeControlPolling: platformInput.hasControlPolling,
+});
+
+let win = null;
+let tray = null;
+let cursorTimer = null;
+let playbackTimer = null;
+let gestureTimer = null;
+let saveBoundsTimer = null;
+let reloadTimer = null;
+let reloadAttempts = 0;
+let mainFrameLoadFailed = false;
+let isQuitting = false;
+let currentPassthrough = true;
+let currentForward = true;
+let lastCtrlUnlockArmed = false;
+
+let dragState = null;
+let resizeState = null;
+
+const trayState = {
+  visible: true,
+  clickThroughLocked: false,
+  captureProtected: false,
+  characterId: INITIAL_CHARACTER,
+  characters: [],
+  webcamActive: false,
+  audioActive: false,
+};
+
+function getBoundsFilePath() {
+  return path.join(app.getPath('userData'), 'pet-bounds.json');
+}
+
+function getAllWorkAreas() {
+  return screen.getAllDisplays().map((d) => d.workArea);
+}
+
+function loadValidatedBounds() {
+  const primaryArea = screen.getPrimaryDisplay().workArea;
+  try {
+    const raw = fs.readFileSync(getBoundsFilePath(), 'utf8');
+    const parsed = JSON.parse(raw);
+    return validateBoundsOnDisplays(parsed, getAllWorkAreas(), primaryArea);
+  } catch {
+    return getDefaultBounds(primaryArea);
+  }
+}
+
+function clearSaveBoundsTimer() {
+  if (saveBoundsTimer) {
+    clearTimeout(saveBoundsTimer);
+    saveBoundsTimer = null;
+  }
+}
+
+function flushSaveBoundsNow() {
+  clearSaveBoundsTimer();
+  if (!win || win.isDestroyed()) return;
+  try {
+    const bounds = win.getBounds();
+    fs.writeFileSync(getBoundsFilePath(), JSON.stringify(bounds, null, 2), 'utf8');
+  } catch {
+    // Ignore disk write failures on restricted paths
+  }
+}
+
+function scheduleSaveBounds() {
+  if (isQuitting || !win || win.isDestroyed()) return;
+  if (saveBoundsTimer) clearTimeout(saveBoundsTimer);
+  saveBoundsTimer = setTimeout(() => {
+    saveBoundsTimer = null;
+    flushSaveBoundsNow();
+  }, 300);
+}
+
+function applyWindowShape(targetWin, boundsOverride) {
+  if (!targetWin || targetWin.isDestroyed()) return;
+  try {
+    const b = boundsOverride || targetWin.getBounds();
+    // Setting an explicit rectangular SetWindowRgn disables Win11 DWM inactive caption bar artifacts
+    targetWin.setShape([{ x: 0, y: 0, width: b.width, height: b.height }]);
+  } catch {
+    // Ignore on platforms where setShape is unavailable
+  }
+}
+
+function sendMainAction(action) {
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  win.webContents.send('pet:main-action', action);
+}
+
+function stopGestureLoop(shouldSave = false) {
+  if (gestureTimer) {
+    clearInterval(gestureTimer);
+    gestureTimer = null;
+  }
+  const hadGesture = Boolean(dragState || resizeState);
+  dragState = null;
+  resizeState = null;
+  if (shouldSave && hadGesture) {
+    scheduleSaveBounds();
+  }
+}
+
+function stepDragNow() {
+  if (isQuitting || !win || win.isDestroyed() || !dragState) return;
+  if (platformInput.hasLeftMousePolling && !platformInput.isLeftMousePressed()) {
+    stopGestureLoop(true);
+    return;
+  }
+  const cursor = screen.getCursorScreenPoint();
+  if (cursor.x === dragState.lastCursorX && cursor.y === dragState.lastCursorY) return;
+  dragState.lastCursorX = cursor.x;
+  dragState.lastCursorY = cursor.y;
+  const dx = cursor.x - dragState.startCursorX;
+  const dy = cursor.y - dragState.startCursorY;
+  win.setBounds(
+    {
+      x: Math.round(dragState.startWinX + dx),
+      y: Math.round(dragState.startWinY + dy),
+      width: dragState.startWidth,
+      height: dragState.startHeight,
+    },
+    false
+  );
+}
+
+function stepResizeNow() {
+  if (isQuitting || !win || win.isDestroyed() || !resizeState) return;
+  if (platformInput.hasLeftMousePolling && !platformInput.isLeftMousePressed()) {
+    stopGestureLoop(true);
+    return;
+  }
+  const cursor = screen.getCursorScreenPoint();
+  if (cursor.x === resizeState.lastCursorX && cursor.y === resizeState.lastCursorY) return;
+  resizeState.lastCursorX = cursor.x;
+  resizeState.lastCursorY = cursor.y;
+  const dx = cursor.x - resizeState.startCursorX;
+  const dy = cursor.y - resizeState.startCursorY;
+  const deltaWidth = Math.abs(dx) >= Math.abs(dy) ? dx : dy * (340 / 460);
+  const next = scaleBoundsFromTopLeft(
+    resizeState.startBounds,
+    resizeState.startBounds.width + deltaWidth
+  );
+  win.setBounds(next, false);
+  applyWindowShape(win, next);
+}
+
+function clearReloadTimer() {
+  if (reloadTimer) {
+    clearTimeout(reloadTimer);
+    reloadTimer = null;
+  }
+}
+
+function reloadPetWindow(manual = false) {
+  if (isQuitting || !win || win.isDestroyed()) return;
+  clearReloadTimer();
+  mainFrameLoadFailed = false;
+  if (manual) {
+    reloadAttempts = 0;
+  }
+  try {
+    const res = win.loadURL(TARGET_URL);
+    if (res && typeof res.catch === 'function') {
+      res.catch((err) => {
+        warnLog(`[pet-main] loadURL failed: ${err && err.message ? err.message : String(err)}\n`);
+      });
+    }
+  } catch (err) {
+    warnLog(`[pet-main] loadURL failed: ${err && err.message ? err.message : String(err)}\n`);
+  }
+}
+
+function scheduleRendererRecovery(reason) {
+  if (isQuitting || !win || win.isDestroyed() || reloadTimer) return;
+  if (reloadAttempts >= MAX_RENDERER_RELOADS) {
+    warnOnce(
+      'reload-exhausted',
+      `[pet-main] renderer recovery halted after ${MAX_RENDERER_RELOADS} attempts (${reason})\n`
+    );
+    return;
+  }
+  const delay = Math.min(RELOAD_BACKOFF_BASE_MS * (2 ** reloadAttempts), RELOAD_BACKOFF_MAX_MS);
+  reloadAttempts += 1;
+  warnLog(
+    `[pet-main] scheduling renderer reload ${reloadAttempts}/${MAX_RENDERER_RELOADS} in ${delay}ms (${reason})\n`
+  );
+  reloadTimer = setTimeout(() => {
+    reloadTimer = null;
+    reloadPetWindow(false);
+  }, delay);
+}
+
+function safeSetIgnoreMouseEvents(targetWin, passthrough, forward) {
+  if (!targetWin || targetWin.isDestroyed()) return false;
+  try {
+    if (passthrough) {
+      if (forward) {
+        targetWin.setIgnoreMouseEvents(true, { forward: true });
+      } else {
+        targetWin.setIgnoreMouseEvents(true);
+      }
+    } else {
+      targetWin.setIgnoreMouseEvents(false);
+    }
+    return true;
+  } catch (err) {
+    warnOnce(
+      'ignore-mouse-events',
+      `[pet-main] setIgnoreMouseEvents unavailable: ${err && err.message ? err.message : String(err)}\n`
+    );
+    return false;
+  }
+}
+
+function safeSetAlwaysOnTop(targetWin, flag, level) {
+  if (!targetWin || targetWin.isDestroyed()) return false;
+  try {
+    targetWin.setAlwaysOnTop(flag, level);
+    return true;
+  } catch (err) {
+    warnOnce(
+      'always-on-top',
+      `[pet-main] setAlwaysOnTop unavailable: ${err && err.message ? err.message : String(err)}\n`
+    );
+    return false;
+  }
+}
+
+function setWindowIgnoreMouseEvents(passthrough, forward) {
+  if (isQuitting || !win || win.isDestroyed()) return;
+  if (passthrough === currentPassthrough && forward === currentForward) return;
+  currentPassthrough = passthrough;
+  currentForward = forward;
+  safeSetIgnoreMouseEvents(win, passthrough, forward);
+}
+
+function applyPassthrough(passthrough, rendererCtrlArmed = false) {
+  if (isQuitting || !win || win.isDestroyed()) return;
+  const next = resolveLockedPassthroughState({
+    clickThroughLocked: trayState.clickThroughLocked,
+    hasNativeControlPolling: platformInput.hasControlPolling,
+    nativeCtrlArmed: lastCtrlUnlockArmed,
+    rendererCtrlArmed,
+    allowForwardFallback: lockedForwardFallback,
+    requestedPassthrough: passthrough,
+  });
+  setWindowIgnoreMouseEvents(next.passthrough, next.forward);
+}
+
+function setClickThroughLocked(locked) {
+  if (isQuitting) return;
+  const next = Boolean(locked);
+  trayState.clickThroughLocked = next;
+  if (next) {
+    stopGestureLoop(false);
+    lastCtrlUnlockArmed = false;
+  }
+  if (win && !win.isDestroyed()) {
+    const forward = next ? lockedForwardFallback : true;
+    currentPassthrough = true;
+    currentForward = forward;
+    safeSetIgnoreMouseEvents(win, true, forward);
+  }
+  rebuildTrayMenu();
+  sendMainAction({ type: 'lock-changed', locked: next });
+}
+
+function applyContentProtection(targetWin, enabled) {
+  if (!isCaptureProtectionAvailable() || !targetWin || targetWin.isDestroyed()) return false;
+  try {
+    targetWin.setContentProtection(Boolean(enabled));
+    return true;
+  } catch (err) {
+    captureProtectionDisabled = true;
+    trayState.captureProtected = false;
+    warnOnce(
+      'content-protection',
+      `[pet-main] setContentProtection unavailable: ${err && err.message ? err.message : String(err)}\n`
+    );
+    return false;
+  }
+}
+
+function setCaptureProtected(protectedState) {
+  if (isQuitting) return;
+  if (!isCaptureProtectionAvailable()) {
+    trayState.captureProtected = false;
+    rebuildTrayMenu();
+    sendMainAction({ type: 'capture-protection-changed', captureProtected: false });
+    return;
+  }
+  const next = Boolean(protectedState);
+  const applied = applyContentProtection(win, next);
+  trayState.captureProtected = applied && next;
+  rebuildTrayMenu();
+  sendMainAction({ type: 'capture-protection-changed', captureProtected: trayState.captureProtected });
+}
+
+function resetLockedInputOnHide() {
+  stopGestureLoop(false);
+  lastCtrlUnlockArmed = false;
+  if (trayState.clickThroughLocked) {
+    setWindowIgnoreMouseEvents(true, lockedForwardFallback);
+  }
+}
+
+function setWindowVisible(visible) {
+  if (isQuitting || !win || win.isDestroyed()) return;
+  const next = Boolean(visible);
+  trayState.visible = next;
+  if (next) {
+    applyPetBackgroundThrottling(win, true);
+    applyWin32FramelessFix(win, true);
+    applyWindowShape(win);
+    applyContentProtection(win, trayState.captureProtected);
+    win.showInactive();
+    safeSetAlwaysOnTop(win, true, 'screen-saver');
+    applyWin32FramelessFix(win, false);
+    if (trayState.captureProtected) {
+      applyContentProtection(win, true);
+    }
+    startCursorPolling();
+  } else {
+    resetLockedInputOnHide();
+    // Chromium ignores the widget's hide transition while throttling is disabled.
+    applyPetBackgroundThrottling(win, false);
+    win.hide();
+    stopCursorPolling();
+  }
+  rebuildTrayMenu();
+  sendMainAction({ type: 'visibility-changed', visible: next });
+}
+
+function resetWindowBounds() {
+  if (isQuitting || !win || win.isDestroyed()) return;
+  stopGestureLoop(false);
+  const def = getDefaultBounds(screen.getPrimaryDisplay().workArea);
+  win.setBounds(def, false);
+  applyWindowShape(win, def);
+  scheduleSaveBounds();
+}
+
+function startCursorPolling() {
+  if (isQuitting || cursorTimer) return;
+  cursorTimer = setInterval(() => {
+    if (isQuitting || !win || win.isDestroyed() || !win.isVisible() || win.webContents.isDestroyed()) return;
+    const cursor = screen.getCursorScreenPoint();
+    const bounds = win.getBounds();
+    const display = screen.getDisplayNearestPoint(cursor);
+    const radius = Math.max(display.bounds.width * 0.42, 480);
+
+    const centerX = bounds.x + bounds.width * 0.5;
+    const centerY = bounds.y + bounds.height * 0.42;
+    const nx = Math.max(-1, Math.min(1, (cursor.x - centerX) / radius));
+    const ny = Math.max(-1, Math.min(1, -(cursor.y - centerY) / (radius * 0.78)));
+
+    const localX = cursor.x - bounds.x;
+    const localY = cursor.y - bounds.y;
+    const insideBounds =
+      localX >= 0 && localY >= 0 && localX < bounds.width && localY < bounds.height;
+
+    // Only poll Ctrl when cursor is inside the pet window bounds (zero interference elsewhere)
+    let ctrlPressed = false;
+    if (platformInput.hasControlPolling) {
+      ctrlPressed = insideBounds && platformInput.isControlPressed();
+      const ctrlUnlockArmed = trayState.clickThroughLocked && ctrlPressed;
+      if (lastCtrlUnlockArmed && !ctrlUnlockArmed && trayState.clickThroughLocked) {
+        // Ctrl released or cursor left while locked -> immediately restore pure click-through
+        setWindowIgnoreMouseEvents(true, lockedForwardFallback);
+      }
+      lastCtrlUnlockArmed = ctrlUnlockArmed;
+    } else if (!insideBounds && trayState.clickThroughLocked) {
+      setWindowIgnoreMouseEvents(true, lockedForwardFallback);
+    }
+
+    win.webContents.send('pet:cursor-tick', {
+      normalized: { x: nx, y: ny },
+      local: { x: localX, y: localY, insideBounds },
+      ctrlPressed,
+      ctrlPollingAvailable: platformInput.hasControlPolling,
+    });
+  }, 33);
+}
+
+function stopCursorPolling() {
+  if (!cursorTimer) return;
+  clearInterval(cursorTimer);
+  cursorTimer = null;
+}
+
+function gracefulQuit() {
+  if (isQuitting) return;
+  isQuitting = true;
+  try {
+    process.send?.({ type: 'quitting' });
+  } catch {
+    // Ignore disconnected parent IPC channel
+  }
+  stopGestureLoop(false);
+  stopCursorPolling();
+  clearReloadTimer();
+  flushSaveBoundsNow();
+  sendMainAction({ type: 'before-quit' });
+  setTimeout(() => {
+    if (tray) {
+      try {
+        tray.destroy();
+      } catch {
+        // ignore tray cleanup failures
+      }
+      tray = null;
+    }
+    if (win && !win.isDestroyed()) {
+      win.destroy();
+    }
+    app.quit();
+  }, 80);
+}
+
+function buildPetContextMenu() {
+  const hasMultipleCharacters =
+    Array.isArray(trayState.characters) && trayState.characters.length > 1;
+  const characterItems = hasMultipleCharacters
+    ? trayState.characters.map((ch) => ({
+        label: ch.name || ch.id,
+        type: 'radio',
+        checked: ch.id === trayState.characterId,
+        click: () => {
+          trayState.characterId = ch.id;
+          rebuildTrayMenu();
+          sendMainAction({ type: 'select-character', characterId: ch.id });
+        },
+      }))
+    : [];
+
+  return Menu.buildFromTemplate([
+    {
+      label: trayState.visible ? '隐藏桌宠' : '显示桌宠',
+      click: () => setWindowVisible(!trayState.visible),
+    },
+    { type: 'separator' },
+    {
+      label: '摄像头面捕',
+      type: 'checkbox',
+      checked: Boolean(trayState.webcamActive),
+      click: () => sendMainAction({ type: 'toggle-webcam' }),
+    },
+    {
+      label: '校准面捕直视',
+      enabled: Boolean(trayState.webcamActive),
+      click: () => sendMainAction({ type: 'calibrate' }),
+    },
+    {
+      label: '麦克风口型',
+      type: 'checkbox',
+      checked: Boolean(trayState.audioActive),
+      click: () => sendMainAction({ type: 'toggle-audio' }),
+    },
+    { type: 'separator' },
+    ...(hasMultipleCharacters
+      ? [
+          {
+            label: '切换角色',
+            submenu: characterItems,
+          },
+        ]
+      : []),
+    {
+      label: '鼠标穿透 (Ctrl + 左键)',
+      type: 'checkbox',
+      checked: Boolean(trayState.clickThroughLocked),
+      click: () => setClickThroughLocked(!trayState.clickThroughLocked),
+    },
+    ...(isCaptureProtectionAvailable()
+      ? [
+          {
+            label: '录屏/共享时隐藏桌宠',
+            type: 'checkbox',
+            checked: Boolean(trayState.captureProtected),
+            click: () => setCaptureProtected(!trayState.captureProtected),
+          },
+        ]
+      : []),
+    {
+      label: '重置位置与大小',
+      click: () => resetWindowBounds(),
+    },
+    {
+      label: '重载桌宠',
+      click: () => reloadPetWindow(true),
+    },
+    { type: 'separator' },
+    {
+      label: '召回并关闭桌宠',
+      click: () => gracefulQuit(),
+    },
+  ]);
+}
+
+function rebuildTrayMenu() {
+  if (!tray) return;
+  try {
+    tray.setContextMenu(buildPetContextMenu());
+  } catch (err) {
+    warnOnce(
+      'tray-menu',
+      `[pet-main] tray context menu update failed: ${err && err.message ? err.message : String(err)}\n`
+    );
+  }
+}
+
+function setupTray() {
+  const iconPath = path.join(__dirname, 'tray-icon.png');
+  try {
+    let icon = nativeImage.createFromPath(
+      fs.existsSync(iconPath) ? iconPath : path.join(__dirname, '../public/model/avatar.png')
+    );
+    if (icon.isEmpty()) {
+      icon = nativeImage.createEmpty();
+    }
+    tray = new Tray(icon);
+    tray.setToolTip('Live2D Desktop Pet');
+    tray.on('click', () => {
+      setWindowVisible(!trayState.visible);
+    });
+    rebuildTrayMenu();
+  } catch (err) {
+    if (tray) {
+      try {
+        tray.destroy();
+      } catch {
+        // ignore tray cleanup failures
+      }
+      tray = null;
+    }
+    warnOnce(
+      'tray-init',
+      `[pet-main] tray unavailable, continuing without tray icon: ${err && err.message ? err.message : String(err)}\n`
+    );
+  }
+}
+
+function isAllowedLocalOrigin(urlString) {
+  if (!urlString) return false;
+  try {
+    const parsed = new URL(urlString);
+    const allowed = new URL(ALLOWED_ORIGIN);
+    if (parsed.origin === allowed.origin) return true;
+    return (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === '::1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function setupMediaPermissions() {
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, requestingOrigin) => {
+    if (
+      (permission === 'media' || permission === 'mediaKeySystem') &&
+      isAllowedLocalOrigin(requestingOrigin)
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => {
+    const url = wc ? wc.getURL() : '';
+    if (
+      (permission === 'media' || permission === 'audioCapture' || permission === 'videoCapture') &&
+      isAllowedLocalOrigin(url)
+    ) {
+      callback(true);
+      return;
+    }
+    callback(false);
+  });
+}
+
+function isPetSender(event) {
+  return Boolean(win && !win.isDestroyed() && event && event.sender === win.webContents);
+}
+
+function setupIpc() {
+  // Chromium coalesces hidden page timers to seconds. Only wake the renderer
+  // when its current clip is due, never run a background animation clock.
+  ipcMain.on('pet:playback-deadline', (event, id, delay) => {
+    if (isQuitting || !isPetSender(event)) return;
+    clearTimeout(playbackTimer);
+    playbackTimer = null;
+    if (delay === null || !Number.isFinite(delay) || !Number.isSafeInteger(id)) return;
+    playbackTimer = setTimeout(() => {
+      playbackTimer = null;
+      if (!isQuitting && !event.sender.isDestroyed()) event.sender.send('pet:playback-due', id);
+    }, Math.max(1, Math.min(delay, 2_147_483_647)));
+  });
+
+  ipcMain.on('pet:set-passthrough', (event, passthrough, ctrlUnlockArmed) => {
+    if (isQuitting || !isPetSender(event)) return;
+    applyPassthrough(passthrough, Boolean(ctrlUnlockArmed));
+  });
+
+  ipcMain.on('pet:drag-start', (event) => {
+    if (isQuitting || !isPetSender(event) || trayState.clickThroughLocked) return;
+    stopGestureLoop(false);
+    const cursor = screen.getCursorScreenPoint();
+    const bounds = win.getBounds();
+    dragState = {
+      startCursorX: cursor.x,
+      startCursorY: cursor.y,
+      lastCursorX: cursor.x,
+      lastCursorY: cursor.y,
+      startWinX: bounds.x,
+      startWinY: bounds.y,
+      startWidth: bounds.width,
+      startHeight: bounds.height,
+    };
+    gestureTimer = setInterval(stepDragNow, 8);
+  });
+
+  ipcMain.on('pet:drag-move', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    stepDragNow();
+  });
+
+  ipcMain.on('pet:drag-end', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    stopGestureLoop(true);
+  });
+
+  ipcMain.on('pet:wheel-zoom', (event, deltaY) => {
+    if (isQuitting || !isPetSender(event) || trayState.clickThroughLocked) return;
+    const factor = deltaY < 0 ? 1.08 : 1 / 1.08;
+    const next = scaleBoundsFromBottomCenter(win.getBounds(), factor);
+    win.setBounds(next, false);
+    applyWindowShape(win, next);
+    scheduleSaveBounds();
+  });
+
+  ipcMain.on('pet:resize-start', (event) => {
+    if (isQuitting || !isPetSender(event) || trayState.clickThroughLocked) return;
+    stopGestureLoop(false);
+    const cursor = screen.getCursorScreenPoint();
+    const bounds = win.getBounds();
+    resizeState = {
+      startCursorX: cursor.x,
+      startCursorY: cursor.y,
+      lastCursorX: cursor.x,
+      lastCursorY: cursor.y,
+      startBounds: bounds,
+    };
+    gestureTimer = setInterval(stepResizeNow, 8);
+  });
+
+  ipcMain.on('pet:resize-move', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    stepResizeNow();
+  });
+
+  ipcMain.on('pet:resize-end', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    stopGestureLoop(true);
+  });
+
+  ipcMain.on('pet:reset-bounds', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    resetWindowBounds();
+  });
+
+  ipcMain.on('pet:set-visible', (event, visible) => {
+    if (isQuitting || !isPetSender(event)) return;
+    setWindowVisible(visible);
+  });
+
+  ipcMain.handle('pet:get-main-state', (event) => {
+    if (!isPetSender(event)) return null;
+    return {
+      visible: trayState.visible,
+      clickThroughLocked: trayState.clickThroughLocked,
+      captureProtected: trayState.captureProtected,
+      captureProtectionSupported: isCaptureProtectionAvailable(),
+    };
+  });
+
+  ipcMain.on('pet:set-locked', (event, locked) => {
+    if (isQuitting || !isPetSender(event)) return;
+    setClickThroughLocked(locked);
+  });
+
+  ipcMain.on('pet:show-context-menu', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    stopGestureLoop(false);
+    const menu = buildPetContextMenu();
+    menu.popup({ window: win });
+  });
+
+  ipcMain.on('pet:close', (event) => {
+    if (isQuitting || !isPetSender(event)) return;
+    gracefulQuit();
+  });
+
+  ipcMain.on('pet:sync-tray', (event, payload) => {
+    if (isQuitting || !isPetSender(event)) return;
+    if (!payload || typeof payload !== 'object') return;
+    // visible, clickThroughLocked, and captureProtected are owned strictly by main process
+    if (typeof payload.characterId === 'string') trayState.characterId = payload.characterId;
+    if (Array.isArray(payload.characters)) trayState.characters = payload.characters;
+    if (typeof payload.webcamActive === 'boolean') trayState.webcamActive = payload.webcamActive;
+    if (typeof payload.audioActive === 'boolean') trayState.audioActive = payload.audioActive;
+    rebuildTrayMenu();
+  });
+}
+
+function setupParentIpcBridge() {
+  process.on('message', (msg) => {
+    if (!msg || typeof msg.type !== 'string') return;
+    if (msg.type === 'quit' || (msg.type === 'command' && msg.action === 'quit')) {
+      gracefulQuit();
+      return;
+    }
+    if (isQuitting) return;
+    if (msg.type === 'show') {
+      setWindowVisible(true);
+    } else if (msg.type === 'command') {
+      if (msg.action === 'toggle-visible') {
+        setWindowVisible(!trayState.visible);
+      } else if (msg.action === 'toggle-lock') {
+        setClickThroughLocked(!trayState.clickThroughLocked);
+      } else if (msg.action === 'toggle-capture-protection') {
+        setCaptureProtected(!trayState.captureProtected);
+      } else if (msg.action === 'reset-bounds') {
+        resetWindowBounds();
+      } else if (msg.action === 'show') {
+        setWindowVisible(true);
+      }
+    }
+  });
+
+  // Fires only when parent Vite dev server exits/disconnects (safe on Windows GUI Electron)
+  process.on('disconnect', () => {
+    gracefulQuit();
+  });
+}
+
+function createPetWindow() {
+  const initialBounds = loadValidatedBounds();
+  Menu.setApplicationMenu(null);
+
+  win = new BrowserWindow({
+    show: false,
+    x: initialBounds.x,
+    y: initialBounds.y,
+    width: initialBounds.width,
+    height: initialBounds.height,
+    title: '',
+    transparent: true,
+    frame: false,
+    thickFrame: false,
+    roundedCorners: false,
+    backgroundMaterial: 'none',
+    autoHideMenuBar: true,
+    focusable: false,
+    alwaysOnTop: true,
+    hasShadow: false,
+    skipTaskbar: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(__dirname, 'pet-preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+
+  applyWin32FramelessFix(win, true);
+  applyWindowShape(win, initialBounds);
+  safeSetAlwaysOnTop(win, true, 'screen-saver');
+  safeSetIgnoreMouseEvents(win, true, true);
+  currentPassthrough = true;
+  currentForward = true;
+
+  win.once('ready-to-show', () => {
+    if (isQuitting || !win || win.isDestroyed()) return;
+    if (!trayState.visible) {
+      applyPetBackgroundThrottling(win, false);
+      return;
+    }
+    applyPetBackgroundThrottling(win, true);
+    applyWin32FramelessFix(win, true);
+    applyWindowShape(win);
+    applyContentProtection(win, trayState.captureProtected);
+    win.showInactive();
+    safeSetAlwaysOnTop(win, true, 'screen-saver');
+    applyWin32FramelessFix(win, false);
+    if (trayState.captureProtected) {
+      applyContentProtection(win, true);
+    }
+    startCursorPolling();
+  });
+
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!isAllowedLocalOrigin(url)) {
+      event.preventDefault();
+    }
+  });
+  win.webContents.on('did-start-loading', () => {
+    mainFrameLoadFailed = false;
+  });
+  win.webContents.on('did-finish-load', () => {
+    const currentUrl =
+      typeof win?.webContents?.getURL === 'function' ? String(win.webContents.getURL() || '') : '';
+    if (mainFrameLoadFailed || currentUrl.startsWith('chrome-error:')) {
+      return;
+    }
+    reloadAttempts = 0;
+    clearReloadTimer();
+  });
+  win.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    warnLog(`[pet-main] did-fail-load ${errorCode} ${errorDescription} (${validatedURL})\n`);
+    if (isMainFrame !== false && errorCode !== -3) {
+      mainFrameLoadFailed = true;
+      scheduleRendererRecovery(`did-fail-load ${errorCode}`);
+    }
+  });
+  win.webContents.on('render-process-gone', (_event, details) => {
+    stopGestureLoop(false);
+    const reason = details && details.reason ? details.reason : 'unknown';
+    warnLog(`[pet-main] render-process-gone: ${reason}\n`);
+    if (reason !== 'clean-exit') {
+      scheduleRendererRecovery(`render-process-gone: ${reason}`);
+    }
+  });
+
+  // A native app hide can leave document.hidden false on macOS. Keep the
+  // renderer and cursor polling in sync even when the tray wasn't involved.
+  const onVisibility = (visible) => {
+    applyPetBackgroundThrottling(win, visible);
+    if (isQuitting) return;
+    if (!visible) {
+      resetLockedInputOnHide();
+      stopCursorPolling();
+    }
+    if (trayState.visible === visible) return;
+    trayState.visible = visible;
+    if (visible) startCursorPolling();
+    rebuildTrayMenu();
+    sendMainAction({ type: 'visibility-changed', visible });
+  };
+  win.on('show', () => onVisibility(true));
+  win.on('hide', () => onVisibility(false));
+  win.on('moved', scheduleSaveBounds);
+  win.on('resized', scheduleSaveBounds);
+  win.on('close', () => flushSaveBoundsNow());
+  win.on('closed', () => {
+    clearSaveBoundsTimer();
+    clearReloadTimer();
+    mainFrameLoadFailed = false;
+    clearTimeout(playbackTimer);
+    playbackTimer = null;
+    stopGestureLoop(false);
+    stopCursorPolling();
+    win = null;
+  });
+
+  reloadPetWindow(true);
+}
+
+app.on('second-instance', () => {
+  if (win && !win.isDestroyed()) {
+    setWindowVisible(true);
+  }
+});
+
+const readyChain = app.whenReady().then(() => {
+  setupMediaPermissions();
+  setupIpc();
+  setupTray();
+  createPetWindow();
+  setupParentIpcBridge();
+});
+if (readyChain && typeof readyChain.catch === 'function') {
+  readyChain.catch((err) => {
+    warnLog(`[pet-main] startup failed: ${err && err.message ? err.message : String(err)}\n`);
+    app.quit();
+  });
+}
+
+app.on('before-quit', () => {
+  clearReloadTimer();
+  stopGestureLoop(false);
+  stopCursorPolling();
+  flushSaveBoundsNow();
+  platformInput?.dispose();
+  if (tray) {
+    try {
+      tray.destroy();
+    } catch {
+      // ignore tray cleanup failures
+    }
+    tray = null;
+  }
+});
+
+app.on('window-all-closed', () => {
+  if (tray) {
+    try {
+      tray.destroy();
+    } catch {
+      // ignore tray cleanup failures
+    }
+    tray = null;
+  }
+  app.quit();
+});

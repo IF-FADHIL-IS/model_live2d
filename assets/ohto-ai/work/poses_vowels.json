@@ -1,0 +1,12 @@
+[
+  {"name":"vowel_A","js":"set(['Mouth Open',0.95,'Smile / Pout',0.45,'Funnel (O)',0.15,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"vowel_I","js":"set(['Mouth Open',0.34,'Smile / Pout',1,'Funnel (O)',0,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"vowel_U","js":"set(['Mouth Open',0.42,'Smile / Pout',-0.45,'Funnel (O)',0.55,'Pucker (U)',0.92,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"vowel_E","js":"set(['Mouth Open',0.62,'Smile / Pout',0.65,'Funnel (O)',0.05,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"vowel_O","js":"set(['Mouth Open',0.82,'Smile / Pout',-0.35,'Funnel (O)',0.95,'Pucker (U)',0.48,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"open_25","js":"set(['Mouth Open',0.25,'Smile / Pout',0,'Funnel (O)',0,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"open_50","js":"set(['Mouth Open',0.5,'Smile / Pout',0,'Funnel (O)',0,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"open_75","js":"set(['Mouth Open',0.75,'Smile / Pout',0,'Funnel (O)',0,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"open_100","js":"set(['Mouth Open',1,'Smile / Pout',0,'Funnel (O)',0,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"},
+  {"name":"smile_closed","js":"set(['Mouth Open',0,'Smile / Pout',1,'Funnel (O)',0,'Pucker (U)',0,'Left Eye Open',1,'Right Eye Open',1])"}
+]

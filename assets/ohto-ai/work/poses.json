@@ -1,0 +1,62 @@
+[
+    {
+        "name":  "neutral",
+        "js":  "set(1)"
+    },
+    {
+        "name":  "yaw_p30",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Head Yaw (X)\u0027,30]))"
+    },
+    {
+        "name":  "yaw_m30",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Head Yaw (X)\u0027,-30]))"
+    },
+    {
+        "name":  "pitch_p30",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Head Pitch (Y)\u0027,30]))"
+    },
+    {
+        "name":  "pitch_m30",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Head Pitch (Y)\u0027,-30]))"
+    },
+    {
+        "name":  "roll_p12",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Head Roll (Z)\u0027,12]))"
+    },
+    {
+        "name":  "roll_m12",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Head Roll (Z)\u0027,-12]))"
+    },
+    {
+        "name":  "blink",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Left Eye Open\u0027,0,\u0027Right Eye Open\u0027,0]))"
+    },
+    {
+        "name":  "wink_R",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Right Eye Open\u0027,0]))"
+    },
+    {
+        "name":  "mouth_open",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Mouth Open\u0027,1]))"
+    },
+    {
+        "name":  "mouth_O",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Mouth Open\u0027,0.8,\u0027Funnel (O)\u0027,1]))"
+    },
+    {
+        "name":  "arms",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Left Arm\u0027,1,\u0027Right Arm\u0027,-1]))"
+    },
+    {
+        "name":  "body_yaw",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Body Yaw\u0027,15]))"
+    },
+    {
+        "name":  "body_roll",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Body Roll\u0027,12]))"
+    },
+    {
+        "name":  "gaze",
+        "js":  "set([\u0027Head Yaw (X)\u0027,0,\u0027Head Pitch (Y)\u0027,0,\u0027Head Roll (Z)\u0027,0,\u0027Left Eye Open\u0027,1,\u0027Right Eye Open\u0027,1,\u0027Mouth Open\u0027,0,\u0027Left Arm\u0027,0,\u0027Right Arm\u0027,0,\u0027Body Yaw\u0027,0,\u0027Body Pitch\u0027,0,\u0027Body Roll\u0027,0,\u0027Gaze X\u0027,0,\u0027Gaze Y\u0027,0,\u0027Smile / Pout\u0027,0.25].concat([\u0027Gaze X\u0027,1,\u0027Gaze Y\u0027,1]))"
+    }
+]
