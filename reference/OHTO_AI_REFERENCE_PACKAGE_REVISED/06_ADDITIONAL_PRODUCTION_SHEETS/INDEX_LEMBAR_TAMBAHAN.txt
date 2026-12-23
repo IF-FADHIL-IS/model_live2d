@@ -1,0 +1,22 @@
+06 — ADDITIONAL PRODUCTION SHEETS
+
+01_HAND_ANATOMY_AND_POSES.png
+Tangan kiri/kanan, telapak, sisi tangan, proporsi jari, gestur, genggaman, dan variasi posisi tangan. Periksa agar seluruh jari masuk safe margin.
+
+02_HEAD_BODY_ROTATION_AND_LAYER_GUIDE.png
+Panduan tambahan untuk sudut kepala, ekspresi, anatomi, pakaian, rambut, pose, dan contoh hierarki layer. Gunakan sebagai referensi, bukan sprite final.
+
+03_SHOULDER_SLEEVE_AND_BODY_MOVEMENT.png
+Fokus pada sambungan bahu, ketiak, lengan hoodie, hidden artwork, dan gerakan badan/lengan. Prioritaskan agar torso hoodie tidak ikut terangkat ketika lengan bergerak.
+
+04_ANATOMY_HIDDEN_ART_AND_PRODUCTION_CHECKS.png
+Lembar teknis tambahan untuk konstruksi anatomi, bagian tersembunyi, sambungan pakaian, dan pemeriksaan produksi.
+
+05_COMPREHENSIVE_2_5D_PRODUCTION_REFERENCE.png
+Ringkasan terpadu turnarounds, head rotation, ekspresi, anatomi, hoodie, rambut, tangan, layer, dan gerakan.
+
+06_HAIR_AND_CLOTHING_MOVEMENT_REFERENCE.png
+Referensi tambahan gerak rambut dan kain hoodie, termasuk volume, lipatan, dan respons pakaian.
+
+CATATAN
+Semua lembar tambahan adalah gambar konsep. Teks kecil pada gambar hasil generatif dapat mengandung salah eja atau detail yang tidak presisi; README dan ADDENDUM paket adalah aturan tertulis yang berwenang. Identitas tetap mengikuti file 00_ORIGINAL. Tidak ada tas/tali tas pada desain final.

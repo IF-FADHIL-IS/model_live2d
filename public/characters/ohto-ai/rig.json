@@ -25,11 +25,36 @@
   "faceTurn": {
     "chinHeight": 1,
     "hairModel": "analytic",
-    "fairOutline": 1
+    "fairOutline": 1,
+    "shape": {
+      "eyeInside": 0.6,
+      "farEye": 0.15,
+      "eyeArch": 0.05,
+      "foreheadUp": 0.3,
+      "sideHairNear": 0.2
+    },
+    "place": {
+      "jaw": {
+        "turn": [
+          8,
+          10,
+          8
+        ],
+        "above": [
+          0.45,
+          0.6,
+          0.45
+        ],
+        "corner": 0.72,
+        "below": 0.35,
+        "across": 0.6,
+        "lift": 0.3
+      }
+    }
   },
   "headRange": {
-    "x": 0.8,
-    "y": 0.8,
+    "x": 1,
+    "y": 1,
     "z": 1
   },
   "bust": false,
@@ -46,8 +71,8 @@
         215,
         100
       ],
-      "meshCols": 10,
-      "meshRows": 9,
+      "meshCols": 16,
+      "meshRows": 14,
       "src": "./characters/ohto-ai/parts/back_hair.png",
       "bounds": {
         "x": 113,
@@ -68,8 +93,8 @@
         215,
         340
       ],
-      "meshCols": 10,
-      "meshRows": 14,
+      "meshCols": 14,
+      "meshRows": 22,
       "src": "./characters/ohto-ai/parts/body_torso.png",
       "bounds": {
         "x": 122,
@@ -90,8 +115,8 @@
         215,
         180
       ],
-      "meshCols": 8,
-      "meshRows": 14,
+      "meshCols": 10,
+      "meshRows": 18,
       "src": "./characters/ohto-ai/parts/body_inner.png",
       "bounds": {
         "x": 189,
@@ -110,10 +135,10 @@
       "zIndex": 3,
       "pivot": [
         140,
-        200
+        195
       ],
-      "meshCols": 6,
-      "meshRows": 12,
+      "meshCols": 8,
+      "meshRows": 14,
       "src": "./characters/ohto-ai/parts/arm_base_R.png",
       "bounds": {
         "x": 20,
@@ -122,7 +147,8 @@
         "h": 337
       },
       "visible": true,
-      "opacity": 1
+      "opacity": 1,
+      "role": "arm_limb"
     },
     {
       "id": "arm_base_L",
@@ -132,10 +158,10 @@
       "zIndex": 4,
       "pivot": [
         265,
-        200
+        195
       ],
-      "meshCols": 6,
-      "meshRows": 12,
+      "meshCols": 8,
+      "meshRows": 14,
       "src": "./characters/ohto-ai/parts/arm_base_L.png",
       "bounds": {
         "x": 256,
@@ -144,7 +170,8 @@
         "h": 335
       },
       "visible": true,
-      "opacity": 1
+      "opacity": 1,
+      "role": "arm_limb"
     },
     {
       "id": "neck_shadow",
@@ -156,8 +183,8 @@
         215,
         158
       ],
-      "meshCols": 6,
-      "meshRows": 3,
+      "meshCols": 8,
+      "meshRows": 4,
       "src": "./characters/ohto-ai/parts/neck_shadow.png",
       "bounds": {
         "x": 196,
@@ -178,8 +205,8 @@
         170,
         545
       ],
-      "meshCols": 8,
-      "meshRows": 18,
+      "meshCols": 10,
+      "meshRows": 22,
       "src": "./characters/ohto-ai/parts/leg_R.png",
       "bounds": {
         "x": 122,
@@ -200,8 +227,8 @@
         270,
         545
       ],
-      "meshCols": 8,
-      "meshRows": 18,
+      "meshCols": 10,
+      "meshRows": 22,
       "src": "./characters/ohto-ai/parts/leg_L.png",
       "bounds": {
         "x": 220,
@@ -222,8 +249,8 @@
         162,
         855
       ],
-      "meshCols": 5,
-      "meshRows": 8,
+      "meshCols": 8,
+      "meshRows": 10,
       "src": "./characters/ohto-ai/parts/sock_R.png",
       "bounds": {
         "x": 131,
@@ -244,8 +271,8 @@
         300,
         855
       ],
-      "meshCols": 5,
-      "meshRows": 8,
+      "meshCols": 8,
+      "meshRows": 10,
       "src": "./characters/ohto-ai/parts/sock_L.png",
       "bounds": {
         "x": 272,
@@ -266,8 +293,8 @@
         175,
         960
       ],
-      "meshCols": 6,
-      "meshRows": 8,
+      "meshCols": 8,
+      "meshRows": 10,
       "src": "./characters/ohto-ai/parts/shoe_R.png",
       "bounds": {
         "x": 139,
@@ -288,8 +315,8 @@
         275,
         960
       ],
-      "meshCols": 6,
-      "meshRows": 8,
+      "meshCols": 8,
+      "meshRows": 10,
       "src": "./characters/ohto-ai/parts/shoe_L.png",
       "bounds": {
         "x": 271,
@@ -310,14 +337,36 @@
         215,
         490
       ],
-      "meshCols": 12,
-      "meshRows": 6,
+      "meshCols": 14,
+      "meshRows": 8,
       "src": "./characters/ohto-ai/parts/shorts.png",
       "bounds": {
-        "x": 106,
+        "x": 107,
         "y": 474,
-        "w": 220,
-        "h": 84
+        "w": 219,
+        "h": 83
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shoulder_fill_R",
+      "name": "shoulder_fill_R",
+      "nameZh": "shoulder_fill_R",
+      "group": "body",
+      "zIndex": 13,
+      "pivot": [
+        140,
+        200
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/shoulder_fill_R.png",
+      "bounds": {
+        "x": 82,
+        "y": 176,
+        "w": 74,
+        "h": 158
       },
       "visible": true,
       "opacity": 1
@@ -327,19 +376,41 @@
       "name": "Right Sleeve",
       "nameZh": "右袖",
       "group": "body",
-      "zIndex": 13,
+      "zIndex": 14,
       "pivot": [
         140,
         195
       ],
-      "meshCols": 10,
-      "meshRows": 14,
+      "meshCols": 12,
+      "meshRows": 16,
       "src": "./characters/ohto-ai/parts/arm_R.png",
       "bounds": {
-        "x": 14,
-        "y": 172,
-        "w": 144,
-        "h": 351
+        "x": 15,
+        "y": 174,
+        "w": 143,
+        "h": 349
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shoulder_fill_L",
+      "name": "shoulder_fill_L",
+      "nameZh": "shoulder_fill_L",
+      "group": "body",
+      "zIndex": 15,
+      "pivot": [
+        265,
+        200
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/shoulder_fill_L.png",
+      "bounds": {
+        "x": 254,
+        "y": 175,
+        "w": 92,
+        "h": 158
       },
       "visible": true,
       "opacity": 1
@@ -349,13 +420,13 @@
       "name": "Left Sleeve",
       "nameZh": "左袖",
       "group": "body",
-      "zIndex": 14,
+      "zIndex": 16,
       "pivot": [
         265,
         195
       ],
-      "meshCols": 10,
-      "meshRows": 14,
+      "meshCols": 12,
+      "meshRows": 16,
       "src": "./characters/ohto-ai/parts/arm_L.png",
       "bounds": {
         "x": 251,
@@ -371,13 +442,13 @@
       "name": "Yellow Hoodie",
       "nameZh": "黄色连帽衫",
       "group": "body",
-      "zIndex": 15,
+      "zIndex": 17,
       "pivot": [
         215,
         330
       ],
-      "meshCols": 14,
-      "meshRows": 16,
+      "meshCols": 16,
+      "meshRows": 20,
       "src": "./characters/ohto-ai/parts/jacket_torso.png",
       "bounds": {
         "x": 95,
@@ -393,13 +464,13 @@
       "name": "Front Pocket",
       "nameZh": "前口袋",
       "group": "body",
-      "zIndex": 16,
+      "zIndex": 18,
       "pivot": [
         215,
         443
       ],
-      "meshCols": 10,
-      "meshRows": 5,
+      "meshCols": 12,
+      "meshRows": 6,
       "src": "./characters/ohto-ai/parts/pocket.png",
       "bounds": {
         "x": 146,
@@ -415,13 +486,13 @@
       "name": "Hood",
       "nameZh": "兜帽",
       "group": "body",
-      "zIndex": 17,
+      "zIndex": 19,
       "pivot": [
         215,
         225
       ],
-      "meshCols": 12,
-      "meshRows": 5,
+      "meshCols": 14,
+      "meshRows": 6,
       "src": "./characters/ohto-ai/parts/hood.png",
       "bounds": {
         "x": 139,
@@ -437,63 +508,19 @@
       "name": "Hood Drawstrings",
       "nameZh": "帽绳",
       "group": "body",
-      "zIndex": 18,
+      "zIndex": 20,
       "pivot": [
         215,
         245
       ],
-      "meshCols": 4,
-      "meshRows": 5,
+      "meshCols": 6,
+      "meshRows": 6,
       "src": "./characters/ohto-ai/parts/hood_strings.png",
       "bounds": {
         "x": 191,
         "y": 184,
         "w": 52,
         "h": 73
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
-      "id": "strap",
-      "name": "Blue Shoulder Strap",
-      "nameZh": "蓝色斜挎带",
-      "group": "accessory",
-      "zIndex": 19,
-      "pivot": [
-        215,
-        330
-      ],
-      "meshCols": 5,
-      "meshRows": 14,
-      "src": "./characters/ohto-ai/parts/strap.png",
-      "bounds": {
-        "x": 138,
-        "y": 204,
-        "w": 187,
-        "h": 181
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
-      "id": "bag",
-      "name": "Bag (sash end)",
-      "nameZh": "挎包（带尾）",
-      "group": "accessory",
-      "zIndex": 20,
-      "pivot": [
-        315,
-        412
-      ],
-      "meshCols": 4,
-      "meshRows": 6,
-      "src": "./characters/ohto-ai/parts/bag.png",
-      "bounds": {
-        "x": 300,
-        "y": 374,
-        "w": 32,
-        "h": 78
       },
       "visible": true,
       "opacity": 1
@@ -508,8 +535,8 @@
         45,
         505
       ],
-      "meshCols": 5,
-      "meshRows": 5,
+      "meshCols": 8,
+      "meshRows": 8,
       "src": "./characters/ohto-ai/parts/hand_R.png",
       "bounds": {
         "x": 0,
@@ -530,8 +557,8 @@
         380,
         505
       ],
-      "meshCols": 5,
-      "meshRows": 5,
+      "meshCols": 8,
+      "meshRows": 8,
       "src": "./characters/ohto-ai/parts/hand_L.png",
       "bounds": {
         "x": 378,
@@ -552,8 +579,8 @@
         215,
         168
       ],
-      "meshCols": 12,
-      "meshRows": 12,
+      "meshCols": 20,
+      "meshRows": 28,
       "src": "./characters/ohto-ai/parts/face_base.png",
       "bounds": {
         "x": 159,
@@ -574,8 +601,8 @@
         188,
         103
       ],
-      "meshCols": 6,
-      "meshRows": 5,
+      "meshCols": 10,
+      "meshRows": 7,
       "src": "./characters/ohto-ai/parts/eye_R_sclera.png",
       "bounds": {
         "x": 174,
@@ -596,8 +623,8 @@
         188,
         103
       ],
-      "meshCols": 5,
-      "meshRows": 5,
+      "meshCols": 8,
+      "meshRows": 7,
       "src": "./characters/ohto-ai/parts/eye_R_iris.png",
       "bounds": {
         "x": 174,
@@ -619,8 +646,8 @@
         249,
         104
       ],
-      "meshCols": 6,
-      "meshRows": 5,
+      "meshCols": 10,
+      "meshRows": 7,
       "src": "./characters/ohto-ai/parts/eye_L_sclera.png",
       "bounds": {
         "x": 235,
@@ -641,8 +668,8 @@
         249,
         104
       ],
-      "meshCols": 5,
-      "meshRows": 5,
+      "meshCols": 8,
+      "meshRows": 7,
       "src": "./characters/ohto-ai/parts/eye_L_iris.png",
       "bounds": {
         "x": 241,
@@ -664,8 +691,8 @@
         188,
         103
       ],
-      "meshCols": 6,
-      "meshRows": 4,
+      "meshCols": 10,
+      "meshRows": 6,
       "src": "./characters/ohto-ai/parts/eye_R_closed.png",
       "bounds": {
         "x": 174,
@@ -686,8 +713,8 @@
         249,
         104
       ],
-      "meshCols": 6,
-      "meshRows": 4,
+      "meshCols": 10,
+      "meshRows": 6,
       "src": "./characters/ohto-ai/parts/eye_L_closed.png",
       "bounds": {
         "x": 235,
@@ -708,8 +735,8 @@
         216,
         140
       ],
-      "meshCols": 5,
-      "meshRows": 3,
+      "meshCols": 7,
+      "meshRows": 4,
       "src": "./characters/ohto-ai/parts/mouth_cavity.png",
       "bounds": {
         "x": 203,
@@ -730,8 +757,8 @@
         216,
         140
       ],
-      "meshCols": 3,
-      "meshRows": 2,
+      "meshCols": 5,
+      "meshRows": 3,
       "src": "./characters/ohto-ai/parts/mouth_teeth.png",
       "bounds": {
         "x": 207,
@@ -753,8 +780,8 @@
         216,
         140
       ],
-      "meshCols": 3,
-      "meshRows": 3,
+      "meshCols": 5,
+      "meshRows": 4,
       "src": "./characters/ohto-ai/parts/mouth_tongue.png",
       "bounds": {
         "x": 208,
@@ -776,8 +803,8 @@
         216,
         140
       ],
-      "meshCols": 5,
-      "meshRows": 3,
+      "meshCols": 8,
+      "meshRows": 4,
       "src": "./characters/ohto-ai/parts/mouth_lip_open.png",
       "bounds": {
         "x": 203,
@@ -798,8 +825,8 @@
         216,
         140
       ],
-      "meshCols": 5,
-      "meshRows": 4,
+      "meshCols": 7,
+      "meshRows": 5,
       "src": "./characters/ohto-ai/parts/mouth_pout.png",
       "bounds": {
         "x": 210,
@@ -820,8 +847,8 @@
         216,
         140
       ],
-      "meshCols": 5,
-      "meshRows": 2,
+      "meshCols": 7,
+      "meshRows": 3,
       "src": "./characters/ohto-ai/parts/mouth_closed.png",
       "bounds": {
         "x": 207,
@@ -842,8 +869,8 @@
         150,
         60
       ],
-      "meshCols": 7,
-      "meshRows": 10,
+      "meshCols": 12,
+      "meshRows": 14,
       "src": "./characters/ohto-ai/parts/hair_side_R.png",
       "bounds": {
         "x": 113,
@@ -864,8 +891,8 @@
         270,
         60
       ],
-      "meshCols": 7,
-      "meshRows": 10,
+      "meshCols": 12,
+      "meshRows": 14,
       "src": "./characters/ohto-ai/parts/hair_side_L.png",
       "bounds": {
         "x": 245,
@@ -886,8 +913,8 @@
         215,
         30
       ],
-      "meshCols": 12,
-      "meshRows": 11,
+      "meshCols": 16,
+      "meshRows": 14,
       "src": "./characters/ohto-ai/parts/hair_bangs.png",
       "bounds": {
         "x": 146,

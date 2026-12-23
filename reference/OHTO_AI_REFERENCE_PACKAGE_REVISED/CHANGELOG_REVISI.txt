@@ -1,0 +1,6 @@
+REVISI PAKET
+- Mempertahankan file referensi asli dan gambar konsep lama sebagai arsip.
+- Memperbarui README dan Addendum agar desain final secara eksplisit TANPA TAS/TALI TAS.
+- Menambahkan 6 lembar teknis produksi tambahan.
+- Tidak menyertakan lembar ilustrasi induk awal yang akan ditambahkan sendiri oleh pengguna.
+- Semua lembar tambahan adalah panduan konsep, bukan aset layer final.

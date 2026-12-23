@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "ohto-ai",
+  "creator": {
+    "name": "OHTO AI LIVE2D project",
+    "url": "https://github.com/Misakago/langcore-live2d-studio"
+  },
+  "order": 99,
+  "accent": "#E8C400",
+  "assetBase": "./characters/ohto-ai",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": [
+      "avatar.png",
+      "parts/face_base.png"
+    ],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "bangsShadow": {
+      "alpha": 0.17,
+      "offsetY": 9
+    },
+    "frontHairUnified": true,
+    "hairRootPin": {
+      "at": [
+        215,
+        30
+      ],
+      "kind": "bangs",
+      "band": 20
+    },
+    "backHairGlobe": {
+      "rim": 48
+    },
+    "sideHairThrough": 0.5,
+    "headSolid": {
+      "at": [
+        215,
+        103
+      ],
+      "radii": [
+        100,
+        112,
+        52
+      ],
+      "turn": 38,
+      "up": 17,
+      "down": 17,
+      "neck": [
+        6,
+        2,
+        2
+      ],
+      "faceDepth": 18,
+      "hairRoundness": 0.55
+    }
+  },
+  "expressions": [
+    {
+      "id": "no-hoodie",
+      "name": "No Hoodie",
+      "nameZh": "无卫衣",
+      "accent": "#F59E0B",
+      "partVisibility": {
+        "jacket_torso": false,
+        "arm_R": false,
+        "arm_L": false,
+        "hood": false,
+        "hood_strings": false,
+        "pocket": false
+      }
+    },
+    {
+      "id": "no-shorts",
+      "name": "No Shorts",
+      "nameZh": "无短裤",
+      "accent": "#3B82F6",
+      "partVisibility": {
+        "shorts": false
+      }
+    },
+    {
+      "id": "socks-only",
+      "name": "Socks Only",
+      "nameZh": "仅袜子",
+      "accent": "#F8FAFC",
+      "partVisibility": {
+        "shoe_R": false,
+        "shoe_L": false
+      }
+    },
+    {
+      "id": "base-body",
+      "name": "Base Body",
+      "nameZh": "基础身体",
+      "accent": "#9CA3AF",
+      "partVisibility": {
+        "jacket_torso": false,
+        "arm_R": false,
+        "arm_L": false,
+        "hood": false,
+        "hood_strings": false,
+        "pocket": false,
+      "shorts": false,
+      "sock_R": false,
+        "sock_L": false,
+        "shoe_R": false,
+        "shoe_L": false
+      }
+    }
+  ],
+  "license": "Fan-Art-NonCommercial",
+  "i18n": {
+    "zh-CN": {
+      "name": "大户爱",
+      "studioTitle": "大户爱 Studio",
+      "tagline": "单张立绘本地切层 · 39 件",
+      "featureHint": "异色瞳、向日葵连帽衫、短发",
+      "keywords": "大户爱 奇蛋物语 wonder egg priority ohto ai 异色瞳 黄卫衣 向日葵"
+    },
+    "zh-TW": {
+      "name": "大戶愛",
+      "studioTitle": "大戶愛 Studio",
+      "tagline": "單張立繪本地切層 · 39 件",
+      "featureHint": "異色瞳、向日葵連帽衫、短髮",
+      "keywords": "大戶愛 奇蛋物語 wonder egg priority ohto ai 異色瞳 黃衛衣 向日葵"
+    },
+    "en": {
+      "name": "Ohto Ai",
+      "studioTitle": "Ohto Ai Studio",
+      "tagline": "Single-illustration local slice · 39 parts",
+      "featureHint": "Heterochromia, sunflower hoodie, short blue hair",
+      "keywords": "ohto ai wonder egg priority heterochromia yellow hoodie sunflower short hair"
+    },
+    "ja": {
+      "name": "大戸アイ",
+      "studioTitle": "大戸アイ Studio",
+      "tagline": "一枚絵からローカル切り分け · 39パーツ",
+      "featureHint": "オッドアイ、ひまわりパーカー、ショートヘア",
+      "keywords": "大戸アイ ワンダーエッグ・プライオリティ ohto ai オッドアイ パーカー ひまわり"
+    },
+    "ko": {
+      "name": "오토 아이",
+      "studioTitle": "오토 아이 Studio",
+      "tagline": "단일 일러스트 로컬 분할 · 39파츠",
+      "featureHint": "오드아이, 해바라기 후드티, 숏 헤어",
+      "keywords": "오토 아이 원더 에그 프라이어리티 ohto ai 오드아이 후드티 해바라기"
+    }
+  }
+}

@@ -1,0 +1,929 @@
+{
+  "schema": 2,
+  "modelName": "Ohto Ai - local layer separation",
+  "version": "0.1.0",
+  "headPivot": [
+    215,
+    168
+  ],
+  "neckPivot": [
+    215,
+    178
+  ],
+  "eyeRCenter": [
+    188,
+    103
+  ],
+  "eyeLCenter": [
+    249,
+    104
+  ],
+  "mouthCenter": [
+    216,
+    140
+  ],
+  "faceTurn": {
+    "chinHeight": 1,
+    "hairModel": "analytic",
+    "fairOutline": 1,
+    "shape": {
+      "eyeInside": 0.6,
+      "farEye": 0.15,
+      "eyeArch": 0.05,
+      "foreheadUp": 0.3,
+      "sideHairNear": 0.2
+    },
+    "place": {
+      "jaw": {
+        "turn": [
+          8,
+          10,
+          8
+        ],
+        "above": [
+          0.45,
+          0.6,
+          0.45
+        ],
+        "corner": 0.72,
+        "below": 0.35,
+        "across": 0.6,
+        "lift": 0.3
+      }
+    }
+  },
+  "headRange": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+  },
+  "bust": false,
+  "canvasWidth": 403,
+  "canvasHeight": 1183,
+  "parts": [
+    {
+      "id": "back_hair",
+      "name": "Back Hair",
+      "nameZh": "后发",
+      "group": "hair",
+      "zIndex": 0,
+      "pivot": [
+        215,
+        100
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/back_hair.png",
+      "bounds": {
+        "x": 113,
+        "y": 3,
+        "w": 198,
+        "h": 212
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "body_torso",
+      "name": "Base Torso (undersuit)",
+      "nameZh": "基础躯干（内衬）",
+      "group": "body",
+      "zIndex": 1,
+      "pivot": [
+        215,
+        340
+      ],
+      "meshCols": 14,
+      "meshRows": 22,
+      "src": "./characters/ohto-ai/parts/body_torso.png",
+      "bounds": {
+        "x": 122,
+        "y": 184,
+        "w": 187,
+        "h": 378
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "body_inner",
+      "name": "Body & Extended Neck",
+      "nameZh": "身体与延伸脖颈",
+      "group": "body",
+      "zIndex": 2,
+      "pivot": [
+        215,
+        180
+      ],
+      "meshCols": 10,
+      "meshRows": 18,
+      "src": "./characters/ohto-ai/parts/body_inner.png",
+      "bounds": {
+        "x": 189,
+        "y": 137,
+        "w": 53,
+        "h": 83
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_base_R",
+      "name": "Right Arm Base",
+      "nameZh": "右臂基础",
+      "group": "body",
+      "zIndex": 3,
+      "pivot": [
+        140,
+        195
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/arm_base_R.png",
+      "bounds": {
+        "x": 20,
+        "y": 178,
+        "w": 134,
+        "h": 337
+      },
+      "visible": true,
+      "opacity": 1,
+      "role": "arm_limb"
+    },
+    {
+      "id": "arm_base_L",
+      "name": "Left Arm Base",
+      "nameZh": "左臂基础",
+      "group": "body",
+      "zIndex": 4,
+      "pivot": [
+        265,
+        195
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/arm_base_L.png",
+      "bounds": {
+        "x": 256,
+        "y": 178,
+        "w": 144,
+        "h": 335
+      },
+      "visible": true,
+      "opacity": 1,
+      "role": "arm_limb"
+    },
+    {
+      "id": "neck_shadow",
+      "name": "Neck Shadow",
+      "nameZh": "颈部暗影",
+      "group": "head",
+      "zIndex": 5,
+      "pivot": [
+        215,
+        158
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/ohto-ai/parts/neck_shadow.png",
+      "bounds": {
+        "x": 196,
+        "y": 157,
+        "w": 39,
+        "h": 20
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "leg_R",
+      "name": "Right Leg",
+      "nameZh": "右腿",
+      "group": "body",
+      "zIndex": 6,
+      "pivot": [
+        170,
+        545
+      ],
+      "meshCols": 10,
+      "meshRows": 22,
+      "src": "./characters/ohto-ai/parts/leg_R.png",
+      "bounds": {
+        "x": 122,
+        "y": 533,
+        "w": 94,
+        "h": 583
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "leg_L",
+      "name": "Left Leg",
+      "nameZh": "左腿",
+      "group": "body",
+      "zIndex": 7,
+      "pivot": [
+        270,
+        545
+      ],
+      "meshCols": 10,
+      "meshRows": 22,
+      "src": "./characters/ohto-ai/parts/leg_L.png",
+      "bounds": {
+        "x": 220,
+        "y": 529,
+        "w": 117,
+        "h": 587
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "sock_R",
+      "name": "Right Sock",
+      "nameZh": "右袜",
+      "group": "body",
+      "zIndex": 8,
+      "pivot": [
+        162,
+        855
+      ],
+      "meshCols": 8,
+      "meshRows": 10,
+      "src": "./characters/ohto-ai/parts/sock_R.png",
+      "bounds": {
+        "x": 131,
+        "y": 905,
+        "w": 67,
+        "h": 63
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "sock_L",
+      "name": "Left Sock",
+      "nameZh": "左袜",
+      "group": "body",
+      "zIndex": 9,
+      "pivot": [
+        300,
+        855
+      ],
+      "meshCols": 8,
+      "meshRows": 10,
+      "src": "./characters/ohto-ai/parts/sock_L.png",
+      "bounds": {
+        "x": 272,
+        "y": 902,
+        "w": 66,
+        "h": 66
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shoe_R",
+      "name": "Right Sneaker",
+      "nameZh": "右运动鞋",
+      "group": "body",
+      "zIndex": 10,
+      "pivot": [
+        175,
+        960
+      ],
+      "meshCols": 8,
+      "meshRows": 10,
+      "src": "./characters/ohto-ai/parts/shoe_R.png",
+      "bounds": {
+        "x": 139,
+        "y": 951,
+        "w": 77,
+        "h": 164
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shoe_L",
+      "name": "Left Sneaker",
+      "nameZh": "左运动鞋",
+      "group": "body",
+      "zIndex": 11,
+      "pivot": [
+        275,
+        960
+      ],
+      "meshCols": 8,
+      "meshRows": 10,
+      "src": "./characters/ohto-ai/parts/shoe_L.png",
+      "bounds": {
+        "x": 271,
+        "y": 951,
+        "w": 75,
+        "h": 164
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shorts",
+      "name": "Blue-white Shorts",
+      "nameZh": "蓝白短裤",
+      "group": "body",
+      "zIndex": 12,
+      "pivot": [
+        215,
+        490
+      ],
+      "meshCols": 14,
+      "meshRows": 8,
+      "src": "./characters/ohto-ai/parts/shorts.png",
+      "bounds": {
+        "x": 107,
+        "y": 474,
+        "w": 219,
+        "h": 83
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shoulder_fill_R",
+      "name": "shoulder_fill_R",
+      "nameZh": "shoulder_fill_R",
+      "group": "body",
+      "zIndex": 13,
+      "pivot": [
+        140,
+        200
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/shoulder_fill_R.png",
+      "bounds": {
+        "x": 82,
+        "y": 176,
+        "w": 74,
+        "h": 158
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_R",
+      "name": "Right Sleeve",
+      "nameZh": "右袖",
+      "group": "body",
+      "zIndex": 14,
+      "pivot": [
+        140,
+        195
+      ],
+      "meshCols": 12,
+      "meshRows": 16,
+      "src": "./characters/ohto-ai/parts/arm_R.png",
+      "bounds": {
+        "x": 15,
+        "y": 174,
+        "w": 143,
+        "h": 349
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "shoulder_fill_L",
+      "name": "shoulder_fill_L",
+      "nameZh": "shoulder_fill_L",
+      "group": "body",
+      "zIndex": 15,
+      "pivot": [
+        265,
+        200
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/shoulder_fill_L.png",
+      "bounds": {
+        "x": 254,
+        "y": 175,
+        "w": 92,
+        "h": 158
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_L",
+      "name": "Left Sleeve",
+      "nameZh": "左袖",
+      "group": "body",
+      "zIndex": 16,
+      "pivot": [
+        265,
+        195
+      ],
+      "meshCols": 12,
+      "meshRows": 16,
+      "src": "./characters/ohto-ai/parts/arm_L.png",
+      "bounds": {
+        "x": 251,
+        "y": 173,
+        "w": 152,
+        "h": 350
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "jacket_torso",
+      "name": "Yellow Hoodie",
+      "nameZh": "黄色连帽衫",
+      "group": "body",
+      "zIndex": 17,
+      "pivot": [
+        215,
+        330
+      ],
+      "meshCols": 16,
+      "meshRows": 20,
+      "src": "./characters/ohto-ai/parts/jacket_torso.png",
+      "bounds": {
+        "x": 95,
+        "y": 202,
+        "w": 233,
+        "h": 311
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "pocket",
+      "name": "Front Pocket",
+      "nameZh": "前口袋",
+      "group": "body",
+      "zIndex": 18,
+      "pivot": [
+        215,
+        443
+      ],
+      "meshCols": 12,
+      "meshRows": 6,
+      "src": "./characters/ohto-ai/parts/pocket.png",
+      "bounds": {
+        "x": 146,
+        "y": 406,
+        "w": 138,
+        "h": 74
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hood",
+      "name": "Hood",
+      "nameZh": "兜帽",
+      "group": "body",
+      "zIndex": 19,
+      "pivot": [
+        215,
+        225
+      ],
+      "meshCols": 14,
+      "meshRows": 6,
+      "src": "./characters/ohto-ai/parts/hood.png",
+      "bounds": {
+        "x": 139,
+        "y": 171,
+        "w": 131,
+        "h": 67
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hood_strings",
+      "name": "Hood Drawstrings",
+      "nameZh": "帽绳",
+      "group": "body",
+      "zIndex": 20,
+      "pivot": [
+        215,
+        245
+      ],
+      "meshCols": 6,
+      "meshRows": 6,
+      "src": "./characters/ohto-ai/parts/hood_strings.png",
+      "bounds": {
+        "x": 191,
+        "y": 184,
+        "w": 52,
+        "h": 73
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hand_R",
+      "name": "Right Hand",
+      "nameZh": "右手",
+      "group": "body",
+      "zIndex": 21,
+      "pivot": [
+        45,
+        505
+      ],
+      "meshCols": 8,
+      "meshRows": 8,
+      "src": "./characters/ohto-ai/parts/hand_R.png",
+      "bounds": {
+        "x": 0,
+        "y": 497,
+        "w": 57,
+        "h": 64
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hand_L",
+      "name": "Left Hand",
+      "nameZh": "左手",
+      "group": "body",
+      "zIndex": 22,
+      "pivot": [
+        380,
+        505
+      ],
+      "meshCols": 8,
+      "meshRows": 8,
+      "src": "./characters/ohto-ai/parts/hand_L.png",
+      "bounds": {
+        "x": 378,
+        "y": 498,
+        "w": 25,
+        "h": 49
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "face_base",
+      "name": "Face Base",
+      "nameZh": "脸模",
+      "group": "head",
+      "zIndex": 23,
+      "pivot": [
+        215,
+        168
+      ],
+      "meshCols": 20,
+      "meshRows": 28,
+      "src": "./characters/ohto-ai/parts/face_base.png",
+      "bounds": {
+        "x": 159,
+        "y": 0,
+        "w": 113,
+        "h": 166
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_sclera",
+      "name": "Right Sclera",
+      "nameZh": "右眼白",
+      "group": "face",
+      "zIndex": 24,
+      "pivot": [
+        188,
+        103
+      ],
+      "meshCols": 10,
+      "meshRows": 7,
+      "src": "./characters/ohto-ai/parts/eye_R_sclera.png",
+      "bounds": {
+        "x": 174,
+        "y": 90,
+        "w": 30,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_iris",
+      "name": "Right Iris (Amber)",
+      "nameZh": "右虹膜（琥珀）",
+      "group": "face",
+      "zIndex": 25,
+      "pivot": [
+        188,
+        103
+      ],
+      "meshCols": 8,
+      "meshRows": 7,
+      "src": "./characters/ohto-ai/parts/eye_R_iris.png",
+      "bounds": {
+        "x": 174,
+        "y": 92,
+        "w": 26,
+        "h": 22
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_L_sclera",
+      "name": "Left Sclera",
+      "nameZh": "左眼白",
+      "group": "face",
+      "zIndex": 26,
+      "pivot": [
+        249,
+        104
+      ],
+      "meshCols": 10,
+      "meshRows": 7,
+      "src": "./characters/ohto-ai/parts/eye_L_sclera.png",
+      "bounds": {
+        "x": 235,
+        "y": 90,
+        "w": 29,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_iris",
+      "name": "Left Iris (Blue)",
+      "nameZh": "左虹膜（蓝）",
+      "group": "face",
+      "zIndex": 27,
+      "pivot": [
+        249,
+        104
+      ],
+      "meshCols": 8,
+      "meshRows": 7,
+      "src": "./characters/ohto-ai/parts/eye_L_iris.png",
+      "bounds": {
+        "x": 241,
+        "y": 91,
+        "w": 23,
+        "h": 21
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_R_closed",
+      "name": "Right Closed Lid",
+      "nameZh": "右闭眼",
+      "group": "face",
+      "zIndex": 28,
+      "pivot": [
+        188,
+        103
+      ],
+      "meshCols": 10,
+      "meshRows": 6,
+      "src": "./characters/ohto-ai/parts/eye_R_closed.png",
+      "bounds": {
+        "x": 174,
+        "y": 90,
+        "w": 30,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_closed",
+      "name": "Left Closed Lid",
+      "nameZh": "左闭眼",
+      "group": "face",
+      "zIndex": 29,
+      "pivot": [
+        249,
+        104
+      ],
+      "meshCols": 10,
+      "meshRows": 6,
+      "src": "./characters/ohto-ai/parts/eye_L_closed.png",
+      "bounds": {
+        "x": 235,
+        "y": 90,
+        "w": 29,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_cavity",
+      "name": "Mouth Cavity",
+      "nameZh": "口腔",
+      "group": "face",
+      "zIndex": 30,
+      "pivot": [
+        216,
+        140
+      ],
+      "meshCols": 7,
+      "meshRows": 4,
+      "src": "./characters/ohto-ai/parts/mouth_cavity.png",
+      "bounds": {
+        "x": 203,
+        "y": 139,
+        "w": 27,
+        "h": 18
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_teeth",
+      "name": "Teeth",
+      "nameZh": "牙齿",
+      "group": "face",
+      "zIndex": 31,
+      "pivot": [
+        216,
+        140
+      ],
+      "meshCols": 5,
+      "meshRows": 3,
+      "src": "./characters/ohto-ai/parts/mouth_teeth.png",
+      "bounds": {
+        "x": 207,
+        "y": 140,
+        "w": 19,
+        "h": 7
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_tongue",
+      "name": "Tongue",
+      "nameZh": "舌头",
+      "group": "face",
+      "zIndex": 32,
+      "pivot": [
+        216,
+        140
+      ],
+      "meshCols": 5,
+      "meshRows": 4,
+      "src": "./characters/ohto-ai/parts/mouth_tongue.png",
+      "bounds": {
+        "x": 208,
+        "y": 148,
+        "w": 18,
+        "h": 8
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_lip_open",
+      "name": "Open Lips",
+      "nameZh": "张口唇线",
+      "group": "face",
+      "zIndex": 33,
+      "pivot": [
+        216,
+        140
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/ohto-ai/parts/mouth_lip_open.png",
+      "bounds": {
+        "x": 203,
+        "y": 140,
+        "w": 27,
+        "h": 16
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_pout",
+      "name": "Pout (U/O)",
+      "nameZh": "嘟嘴（U/O）",
+      "group": "face",
+      "zIndex": 34,
+      "pivot": [
+        216,
+        140
+      ],
+      "meshCols": 7,
+      "meshRows": 5,
+      "src": "./characters/ohto-ai/parts/mouth_pout.png",
+      "bounds": {
+        "x": 210,
+        "y": 139,
+        "w": 14,
+        "h": 14
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_closed",
+      "name": "Closed Mouth",
+      "nameZh": "闭嘴线",
+      "group": "face",
+      "zIndex": 35,
+      "pivot": [
+        216,
+        140
+      ],
+      "meshCols": 7,
+      "meshRows": 3,
+      "src": "./characters/ohto-ai/parts/mouth_closed.png",
+      "bounds": {
+        "x": 207,
+        "y": 139,
+        "w": 19,
+        "h": 8
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_R",
+      "name": "Right Side Lock",
+      "nameZh": "右侧鬓发",
+      "group": "hair",
+      "zIndex": 36,
+      "pivot": [
+        150,
+        60
+      ],
+      "meshCols": 12,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/hair_side_R.png",
+      "bounds": {
+        "x": 113,
+        "y": 41,
+        "w": 78,
+        "h": 142
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_L",
+      "name": "Left Side Lock",
+      "nameZh": "左侧鬓发",
+      "group": "hair",
+      "zIndex": 37,
+      "pivot": [
+        270,
+        60
+      ],
+      "meshCols": 12,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/hair_side_L.png",
+      "bounds": {
+        "x": 245,
+        "y": 41,
+        "w": 66,
+        "h": 137
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_bangs",
+      "name": "Front Bangs",
+      "nameZh": "前刘海",
+      "group": "hair",
+      "zIndex": 38,
+      "pivot": [
+        215,
+        30
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./characters/ohto-ai/parts/hair_bangs.png",
+      "bounds": {
+        "x": 146,
+        "y": 0,
+        "w": 148,
+        "h": 186
+      },
+      "visible": true,
+      "opacity": 1
+    }
+  ]
+}

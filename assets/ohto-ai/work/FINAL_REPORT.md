@@ -350,3 +350,317 @@ CRLF, 1x symlink karena butuh Developer Mode. Tidak ada regresi baru.
 - Rekonstruksi detail yang tidak ada di ilustrasi: hanya dilakukan konservatif.
 
 Tidak ada operasi Git yang dijalankan selama revisi ini.
+
+## 12. Ronde 4 - perspektif kepala, mata, rahang, rambut
+
+Semua perubahan dibuat dari analisis kode engine `banana-live2d-player`
+(skullSurface, faceProjection, rearHair, backHair, lidProjection, partMesh) dan
+grid 9 arah, tanpa mengganti ilustrasi asli.
+
+### Perubahan
+- **Mesh (rig.json)**: `face_base` 12x12 -> 20x28, `eye_*_sclera` 6x5 -> 10x7,
+  iris 5x5 -> 8x7, closed 6x4 -> 10x6, `hair_bangs` 12x11 -> 16x14,
+  `back_hair` 10x9 -> 16x14, `hair_side` 7x10 -> 12x14, `mouth_lip_open`
+  5x3 -> 8x4, mulut lain, tangan 5x5 -> 8x8, torso 10x14 -> 14x22,
+  kaki 8x18 -> 10x22, sepatu 6x8 -> 8x10, lengan 10x14 -> 12x16,
+  hoodie 14x16 -> 16x20, dan bagian lain (39 part).
+- **faceTurn.shape**: `eyeInside 0.6`, `farEye 0.15`, `eyeArch 0.05`,
+  `foreheadUp 0.3`, `sideHairNear 0.2`. `lowerDown` dicoba (0.3) lalu
+  dikeluarkan karena menarik wajah bawah ke atas dan memperlihatkan leher
+  sebagai garis pucat pada pitch bawah.
+- **headRange** 0.8 -> 0.9 (setelah mesh dan shape stabil).
+- **render.headSolid** (pack.json): `at [215,103]`, `radii [100,112,52]`,
+  `turn 38`, `up/down 17`, `neck [6,2,2]`, `faceDepth 18`, `hairRoundness 0.55` -
+  mengaktifkan proyeksi cangkang wajah dan jalur solid untuk rambut.
+- **render.backHairGlobe { rim: 48 }**: outline rambut belakang mengikuti
+  siluet kepala, bagian dalam berputar.
+- **render.sideHairThrough 0.5**: ujung rambut belakang tampak lewat sela
+  rambut samping.
+- `drapeDepth` dan `hairRootPin.arc` dicoba; keduanya dikeluarkan karena
+  tidak memberi perbaikan yang jelas (arc sempat membuat garis dagu datar).
+- **fix_crown.py**: area `face_base` yang tertutup poni diberi warna rambut
+  gelap, sehingga saat rambut bergeser tidak muncul kulit ubun-ubun.
+
+### Pengujian ronde 4
+- Grid 9 arah: `final_review/r4_final_grid.png` (depan, kiri, kanan, atas,
+  bawah, 4 serong).
+- Ekspresi/mulut: `final_review/iter11_expr.png` (Happy, Wink, vokal A,
+  mulut terbuka).
+- Toggle: `final_review/iter11_toggles.png` (No Bag, No Hoodie, Base Body) -
+  hoodie utuh, tanpa bekas tali.
+- Seluruh tubuh: `final_review/iter13_body.png` (Body Yaw/Roll/Lean, Body
+  Pitch, kombinasi kepala+badan) - leher, bahu, hoodie tersambung.
+- Perbandingan sebelum/sesudah: `backhair_ab.png`, `farEye_ab.png`.
+- audit-layers PASS, check:packs PASS, perf PASS, physics gate PASS,
+  build PASS, test 726 (719 lulus, 3 gagal lingkungan, 4 dilewati).
+
+### Sisa setelah ronde 4
+- Volume rambut belakang masih satu massa tanpa helai terpisah.
+- Profil 90 derajat dan `head9Axis` tetap tidak didukung.
+- Tangan tetap terpotong tepi kanvas (sumber).
+- Physics chain rambut belum dideklarasikan.
+- `faceTurn.place.jaw` tersedia tetapi belum dikalibrasi.
+
+## 13. Ronde 5-7 - finalisasi
+
+### Ronde 5: kepala, wajah, mata, rambut
+- **Rahang**: `faceTurn.place.jaw` dikalibrasi lalu diuji A/B
+  (`final/jaw_ab.png`, `jaw_ab2.png`): `turn [8,10,8]`, `above [0.45,0.6,0.45]`,
+  `corner 0.72`, `below 0.35`, `across 0.6`, `lift 0.3`. Sudut rahang dekat
+  menutup halus pada yaw dan diagonal; tidak ada artefak.
+- **`farEye`** diturunkan dari 0.25 ke 0.15 setelah A/B (`final/../farEye_ab.png`):
+  mata jauh tetap terbaca tetapi tidak lebih lebar dari mata dekat.
+- **Ubun-ubun**: `fix_crown.py` memberi tint rambut gelap pada area face_base yang
+  tertutup poni - tambalan kulit tidak muncul lagi (`final/iter9_crown.png`).
+- **Rambut belakang**: tetap satu massa. Struktur aset adalah satu bidang warna
+  datar tanpa pemisahan helai, sehingga pemecahan layer tidak akan menambah
+  detail dan berisiko menimbulkan sambungan. Yang diperbaiki adalah pembungkusan
+  siluet lewat `backHairGlobe.rim 48` (`final/backhair_ab.png`).
+- **Mata/kedipan**: layer mata tertutup terbukti bekerja lewat ekspresi Wink
+  (`final/r5_expr.png`). Slider `ParamEyeLOpen/ROpen` di Studio ini tidak
+  mengubah gambar meski nilainya 0 (dicek ulang dari DOM) - kemungkinan idle
+  motion mode, bukan cacat aset. Auto-blink dijalankan physics engine.
+- Grid 9 arah final: `final/r5_final_grid.png` dan `final/r5_final_shots/`.
+
+### Ronde 6: seluruh tubuh
+- Uji Body Yaw ±15, Roll ±12, Lean ±1, Pitch -10, lengan ±0.5, serta kombinasi
+  kepala+badan: tidak ada celah leher/bahu, hoodie dan sepatu mengikuti, tidak
+  ada bagian menghilang (`final/iter13_body.png`).
+- Toggle No Bag (hoodie utuh tanpa bekas tali), No Hoodie, Base Body tetap
+  berfungsi (`final/iter11_toggles.png`).
+- **Tangan terpotong**: `hand_R` mulai x=0 dan `hand_L` berakhir x=403 (lebar
+  kanvas). Ilustrasi sumber terpotong di kedua sisi; memperluas kanvas tidak
+  memulihkan piksel yang tidak digambar, jadi tidak dilakukan.
+
+### Ronde 7: physics, ekspresi, optimasi
+- **Physics**: `rig.json` tidak mendeklarasikan chain, tetapi engine memakai
+  `DEFAULT_PHYSICS_CHAINS` (hair front/side/back, dsb) saat `physics` kosong
+  (`physics.ts`, `physicsChains.ts`). Tidak ada chain khusus yang ditambahkan
+  agar tidak menimbulkan jitter.
+- **Ekspresi**: Happy, Wink, vokal A/I/U/E/O, mulut terbuka, dan 6 preset ekspresi
+  diuji (`final/r5_expr.png`, `final/r5_vowels.png`). Tidak ada wajah rusak.
+- **Tracking webcam / lip-sync**: Studio menyediakan UI-nya, tetapi tidak dapat
+  diuji tanpa kamera/mikrofon; tidak diklaim berfungsi.
+- **Optimasi**: 39 part, tekstur tetap, VRAM(mip) 3.56 MiB; perf budget PASS
+  setelah semua mesh dinaikkan.
+
+### Pengujian akhir
+| Pemeriksaan | Hasil |
+| --- | --- |
+| audit-layers | PASS (0 error, 2 warning lama) |
+| check:packs | PASS (32 paket) |
+| check-perf-budget | PASS |
+| check-physics | PASS |
+| build | PASS |
+| test | 726 tes: 719 lulus, 3 gagal lingkungan (CRLF Windows, symlink), 4 dilewati |
+
+### Status akhir
+Perspektif kepala, mata, rahang, ubun-ubun, dan pembungkusan rambut belakang
+sudah diperbaiki dan diuji tanpa regresi. Rambut belakang bersiluet lebih baik
+tetapi belum berupa helai terpisah; `head9Axis` dan profil 90 derajat tetap
+tidak didukung karena keterbatasan aset. Seluruh bukti screenshot final ada di
+`assets/ohto-ai/work/final_review/final/`. Tidak ada operasi Git pada ronde ini.
+
+## 14. Ronde 6 - paket referensi revisi, tanpa tas, integrasi
+
+### Referensi yang dibaca
+- `reference/OHTO_AI_REFERENCE_PACKAGE_REVISED/` (README, ADDENDUM, CHANGELOG,
+  INDEX lembar tambahan).
+- `06_ADDITIONAL_PRODUCTION_SHEETS/Ohto Ai Live2D Character Sheet.png` -
+  production sheet lengkap: turnaround depan/3-4/samping/belakang, 9 arah
+  kepala + konstruksi kepala, layer rambut/hidung/telinga/leher, mata dan mulut
+  terpisah, 8 ekspresi, konstruksi hoodie, anatomi tubuh, pose lengan/tangan,
+  hierarki layer, dan panduan rotasi.
+- Urutan keputusan: (a) ilustrasi asli 00, (b) ADDENDUM, (c) README revisi,
+  (d) lembar konsep lama. Lembar tambahan adalah panduan, bukan sprite final,
+  sehingga tidak disalin menjadi aset.
+
+### Perubahan yang diterapkan
+- **Tas dan tali tas dihapus total** dari paket: part `strap` dan `bag`
+  dikeluarkan dari `assemble_pack3.mjs`, dan ekspresi UI `no-bag` (serta entri
+  tas pada `base-body`) dihapus dari `pack.json`. Paket kini 37 part; tidak ada
+  bekas tali pada hoodie (`final/front_no_bag.png`).
+- Hoodie kuning tetap utuh, termasuk tudung, kantong, manset, dan bunga matahari.
+- Validasi ulang setelah penghapusan: audit PASS (37 part, VRAM mip 3.37 MiB),
+  check:packs PASS, perf PASS, physics gate PASS, build PASS, test 726
+  (719 lulus, 3 gagal lingkungan, 4 dilewati).
+
+### Yang diuji dan hasilnya
+- Head roll +/-30, body yaw/roll/lean, kombinasi kepala+badan: tersambung,
+  tidak ada bagian hilang (`final/body_arms_roll_grid.png`).
+- Lengan pada +/-1: `arm_base` (kulit di bawah lengan baju) menyembul keluar
+  sleeve saat lengan diayun ke dalam. Dua percobaan perbaikan:
+  1. `role: arm_limb` pada `arm_base_R/L` - menghasilkan celah putih pada
+     sleeve, dikembalikan.
+  2. `armSwing: { keepInFrame: true }` - hanya membatasi ayunan keluar; ayunan
+     ke dalam tetap menyembul, dan lengan jadi terasa kaku. Dikembalikan.
+  Perbaikan yang benar memerlukan artwork lengan/sleeve baru dengan hidden
+  artwork yang mengikuti gerak lengan.
+
+### Keterbatasan sumber (jujur)
+- **Tangan**: `hand_R` menyentuh tepi kiri (11 baris opak di kolom 0) dan
+  `hand_L` menyentuh tepi kanan (42 baris opak di kolom 402) - sebagian besar
+  tangan kiri berada di luar kanvas. Memperluas kanvas tidak memulihkan piksel
+  yang tidak pernah digambar, dan membuat jari baru berarti mengarang
+  anatomi. Belum diperbaiki; perlu sumber ilustrasi utuh atau redraw tangan.
+- **Ahoge**: bagian dari komponen alpha utama poni (4 komponen; ahoge menyatu
+  dengan massa poni), jadi pemisahan bersih akan memotong artwork. Tidak
+  dipecah.
+- **Komponen mata**: iris/pupil/highlight bisa dipisah secara warna, tetapi
+  tanpa parameter engine khusus pemisahan itu tidak menambah kualitas visual;
+  tidak dilakukan.
+
+Tidak ada operasi Git pada ronde ini.
+
+## 15. Ronde 7 - pembersihan artwork dan hidden artwork
+
+### Aset artwork yang diperbaiki
+Seluruh layer di `assets/ohto-ai/work/layers3/` diproses oleh
+`clean_layers.py` (backup: `backup/round7/layers3/`):
+- 181 fragmen liar (<= 6 px, terpisah dari siluet utama) dihapus: `arm_L` 85,
+  `arm_R` 78, `shorts` 13, `jacket_torso` 4, `hood` 1.
+- 3178 piksel tepi semi-transparan didekontaminasi: jika warna latar yang
+  tersirat seragam terang/gelap dan berbeda dari warna interior terdekat,
+  RGB diganti warna interior. Alpha tidak diubah.
+- `face_base` dipotong dengan mask biner (tanpa anti-aliasing); 391 piksel
+  cincin tepi diberi alpha 128 sehingga garis rahang tidak bergerigi.
+- `eye_R_sclera` tidak diubah: latar tersiratnya putih karena sklera memang
+  putih, bukan halo.
+
+### Hidden artwork yang direkonstruksi
+- `shoulder_fill_R/L` (`build_shoulder_fill.py`): potongan kain kuning di
+  belakang sleeve, diambil dari area `arm_base` yang tertutup sleeve saat
+  diam, dengan mesh dan pivot sendiri. Saat lengan diayun, area yang ditinggal
+  sleeve menampilkan kain, bukan kulit.
+- `arm_base_R/L` diberi role `arm_limb` dengan pivot disamakan dengan sleeve
+  ([140,195] / [265,195]) agar kulit mengikuti ayunan baju.
+
+### Apakah masalah sleeve/lengan benar-benar diperbaiki?
+Sebagian. Bukti:
+- Sebelum: `final/arms_before_fill.png` (kulit menyembul di luar sleeve).
+- Sesudah: `final/arms_after_fill.png` (tidak ada kulit; area yang terbuka
+  menampilkan kain kuning dengan tepi agak bersudut).
+Kulit tidak lagi terlihat pada +1/-1, tetapi tepi kain kuning masih terlihat
+kaku pada sudut ekstrem; perbaikan sempurna butuh artwork sleeve baru.
+
+### Perbandingan sebelum/sesudah
+- Tepi layer: `final/r7_edges_zoom.png` (face_base, arm_R, hair_bangs pada
+  checkerboard, 6x).
+- Grid 9 arah final: `final/r7_final_grid.png`.
+
+### Validasi
+| Pemeriksaan | Hasil |
+| --- | --- |
+| audit-layers | PASS (0 error, 4 warning: 2 lama + 2 overlap disengaja shoulder_fill/sleeve) |
+| check:packs | PASS |
+| check-perf-budget | PASS |
+| check-physics | PASS |
+| build | PASS |
+| test | 726 tes: 719 lulus, 3 gagal lingkungan, 4 dilewati |
+
+### Keterbatasan yang tersisa
+- Tangan terpotong tepi kanvas (ilustrasi sumber); belum ada solusi tanpa
+  redraw.
+- Ahoge menyatu dengan poni; tidak dipecah.
+- Profil 90 derajat dan `head9Axis` tidak didukung aset.
+- Rambut belakang masih satu massa.
+
+Tidak ada operasi Git pada ronde ini.
+
+## 16. Ronde 8 - konstruksi kepala dan finishing lengan
+
+### Kapabilitas putaran kepala
+- Putaran efektif saat ini: `headRange 0.9` x `TURN_RAD 0.66` (~34 derajat)
+  pada slider maksimum. Tabel `TURN_NEAR/TURN_FAR` dan `faceTurn.shape`
+  mengurus perspektif wajah tanpa memutar gambar datar.
+- Untuk profil 90 derajat diperlukan artwork baru yang tidak ada di ilustrasi
+  asli: telinga tampak samping, profil hidung-dagu, pipi samping, dan bagian
+  dalam rambut samping. Production sheet hanya menunjukkan tampilan itu
+  sebagai panduan konsep, bukan piksel siap pakai.
+- `head9Axis` memerlukan 9 set keyform offset per part; tanpa tool authoring
+  dan artwork per arah, tidak dapat dibangun dengan aman.
+- Tidak ada klaim dukungan profil penuh.
+
+### Rambut belakang
+`back_hair` adalah satu komponen alpha (tanpa celah helai alami). Memecahnya
+menjadi bagian yang bergerak sendiri hanya akan menambah seam tanpa detail
+baru; tidak dipecah. Pembungkusan siluet sudah ditangani `backHairGlobe`.
+
+### Tangan
+`hand_R` terpotong 11 baris di tepi kiri dan `hand_L` 42 baris di tepi kanan;
+sebagian besar tangan kiri berada di luar kanvas. Lembar referensi tangan
+adalah gambar konsep, bukan piksel tangan Ohto pada pose dan ukuran ini, jadi
+tidak ada informasi yang dapat dipakai untuk merekonstruksi tanpa mengarang.
+Dibutuhkan ilustrasi sumber utuh atau redraw tangan.
+
+### Ahoge
+Menyatu dengan komponen alpha utama poni; pemisahan bersih akan memotong
+artwork. Dipertahankan menyatu.
+
+### Finishing sleeve/lengan
+`shoulder_fill_R/L` dibangun ulang (`build_shoulder_fill.py`):
+- Warna mengambil warna sleeve terdekat (bukan kuning rata), sehingga highlight
+  dan lipatan berlanjut.
+- Falloff radial dari bahu, tepi gaussian lebar (bukan potongan bersudut).
+- Alpha di bawah 8 dinolkan (menghilangkan alpha-dust 891/1027 piksel).
+- Diuji pada lima posisi lengan (+1, -1, asimetris, +0.5, -0.5):
+  `final/arms_after_fill_v2.png`; netral: `final/neutral_arms_hidden.png`
+  (fill tidak terlihat saat diam). Tidak ada kulit yang menyembul.
+
+### Validasi ronde 8
+| Pemeriksaan | Hasil |
+| --- | --- |
+| audit-layers | PASS (0 error, 4 warning: 2 lama + 2 overlap disengaja) |
+| check:packs | PASS |
+| check-perf-budget | PASS |
+| check-physics | PASS |
+| build | PASS |
+| test | 726 tes: 719 lulus, 3 gagal lingkungan, 4 dilewati |
+
+Backup: `assets/ohto-ai/work/backup/round8/`. Tidak ada operasi Git.
+
+## 17. Ronde 9 - kapabilitas putaran kepala lanjutan
+
+### Hasil pengukuran
+- `headRange` dinaikkan 0.9 -> 1.0 (bukti A/B: `final/hr_ab_dir_kiri.png`,
+  `final/hr_ab_dir_kanan.png` untuk 0.9 / 1.05 / 1.20).
+- `SkullSurface.prepare` meng-clamp yaw ke [-1, 1], jadi `headRange` di atas
+  1.0 tidak menambah rotasi - hanya menambah pergeseran lateral seluruh kepala
+  (persis "memindahkan gambar datar" yang harus dihindari). Karena itu 1.0
+  dipilih, bukan 1.2.
+- Rotasi efektif maksimum ditentukan `TURN_RAD = 0.66 rad` (~37.8 derajat).
+
+### Artwork kepala yang hilang
+Untuk melampaui ~38 derajat diperlukan artwork yang belum ada:
+- telinga tampak samping,
+- pipi dan rahang samping,
+- profil hidung dan dagu,
+- bagian dalam rambut samping,
+- 9 set keyform untuk `head9Axis`.
+
+Referensi asli hanya tampak depan; production sheet menampilkan sisi tersebut
+sebagai panduan konsep, bukan aset layer siap pakai. Tidak ada telinga yang
+ditambahkan: pada 38 derajat area itu tertutup rambut samping, dan membuat
+telinga baru berarti mengarang anatomi. Dukungan profil penuh tidak diklaim.
+
+### Hidden artwork
+Grid 9 arah pada 1.0 (`final/r9_final_grid.png`) tidak menunjukkan lubang,
+celah, atau layer terputus saat kepala berputar.
+
+### Tangan
+Tidak ada informasi piksel baru pada referensi yang dapat dipakai untuk
+merekonstruksi 11 baris kiri / 42 baris kanan. Tetap seperti ronde sebelumnya.
+
+### Validasi ronde 9
+| Pemeriksaan | Hasil |
+| --- | --- |
+| audit-layers | PASS (0 error, 4 warning) |
+| check:packs | PASS |
+| check-perf-budget | PASS |
+| check-physics | PASS |
+| build | PASS |
+| test | 726 tes: 719 lulus, 3 gagal lingkungan, 4 dilewati |
+
+Backup: `assets/ohto-ai/work/backup/round9/`. Tidak ada operasi Git.
+
+

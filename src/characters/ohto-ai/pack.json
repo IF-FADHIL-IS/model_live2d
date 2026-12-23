@@ -1,7 +1,10 @@
 {
   "schema": 1,
   "id": "ohto-ai",
-  "creator": { "name": "OHTO AI LIVE2D project", "url": "https://github.com/Misakago/langcore-live2d-studio" },
+  "creator": {
+    "name": "OHTO AI LIVE2D project",
+    "url": "https://github.com/Misakago/langcore-live2d-studio"
+  },
   "order": 99,
   "accent": "#E8C400",
   "assetBase": "./characters/ohto-ai",
@@ -19,14 +22,93 @@
       "offsetY": 9
     },
     "frontHairUnified": true,
-    "hairRootPin": { "at": [215, 30], "kind": "bangs", "band": 20 }
+    "hairRootPin": {
+      "at": [
+        215,
+        30
+      ],
+      "kind": "bangs",
+      "band": 20
+    },
+    "backHairGlobe": {
+      "rim": 48
+    },
+    "sideHairThrough": 0.5,
+    "headSolid": {
+      "at": [
+        215,
+        103
+      ],
+      "radii": [
+        100,
+        112,
+        52
+      ],
+      "turn": 38,
+      "up": 17,
+      "down": 17,
+      "neck": [
+        6,
+        2,
+        2
+      ],
+      "faceDepth": 18,
+      "hairRoundness": 0.55
+    }
   },
   "expressions": [
-    { "id": "no-hoodie", "name": "No Hoodie", "nameZh": "无卫衣", "accent": "#F59E0B", "partVisibility": { "jacket_torso": false, "arm_R": false, "arm_L": false, "hood": false, "hood_strings": false, "pocket": false } },
-    { "id": "no-shorts", "name": "No Shorts", "nameZh": "无短裤", "accent": "#3B82F6", "partVisibility": { "shorts": false } },
-    { "id": "no-bag", "name": "No Bag", "nameZh": "无挎包", "accent": "#6366F1", "partVisibility": { "strap": false, "bag": false } },
-    { "id": "socks-only", "name": "Socks Only", "nameZh": "仅袜子", "accent": "#F8FAFC", "partVisibility": { "shoe_R": false, "shoe_L": false } },
-    { "id": "base-body", "name": "Base Body", "nameZh": "基础身体", "accent": "#9CA3AF", "partVisibility": { "jacket_torso": false, "arm_R": false, "arm_L": false, "hood": false, "hood_strings": false, "pocket": false, "shorts": false, "strap": false, "bag": false, "sock_R": false, "sock_L": false, "shoe_R": false, "shoe_L": false } }
+    {
+      "id": "no-hoodie",
+      "name": "No Hoodie",
+      "nameZh": "无卫衣",
+      "accent": "#F59E0B",
+      "partVisibility": {
+        "jacket_torso": false,
+        "arm_R": false,
+        "arm_L": false,
+        "hood": false,
+        "hood_strings": false,
+        "pocket": false
+      }
+    },
+    {
+      "id": "no-shorts",
+      "name": "No Shorts",
+      "nameZh": "无短裤",
+      "accent": "#3B82F6",
+      "partVisibility": {
+        "shorts": false
+      }
+    },
+    {
+      "id": "socks-only",
+      "name": "Socks Only",
+      "nameZh": "仅袜子",
+      "accent": "#F8FAFC",
+      "partVisibility": {
+        "shoe_R": false,
+        "shoe_L": false
+      }
+    },
+    {
+      "id": "base-body",
+      "name": "Base Body",
+      "nameZh": "基础身体",
+      "accent": "#9CA3AF",
+      "partVisibility": {
+        "jacket_torso": false,
+        "arm_R": false,
+        "arm_L": false,
+        "hood": false,
+        "hood_strings": false,
+        "pocket": false,
+      "shorts": false,
+      "sock_R": false,
+        "sock_L": false,
+        "shoe_R": false,
+        "shoe_L": false
+      }
+    }
   ],
   "license": "Fan-Art-NonCommercial",
   "i18n": {

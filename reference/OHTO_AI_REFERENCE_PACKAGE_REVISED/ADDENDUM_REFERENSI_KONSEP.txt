@@ -1,0 +1,13 @@
+ADDENDUM REVISI — KEPUTUSAN PRODUKSI OHTO AI
+
+Status: aturan ini mengesampingkan detail yang bertentangan pada konsep lama.
+
+1. TAS DAN TALI TAS DIHAPUS DARI DESAIN FINAL. Jangan membuat tas, strap, tali, buckle, atau toggle tas. Jangan mempertahankan bayangan/bekas tali pada pakaian.
+2. HOODIE KUNING TETAP ADA. Pertahankan bentuk, warna, motif bunga matahari, tudung, kantong depan, manset, dan hem sesuai referensi utama.
+3. LENGAN HARUS TERPISAH DARI TORSO HOODIE. Rekonstruksi kain tersembunyi di bahu dan ketiak. Gerakan lengan tidak boleh menarik atau mengangkat potongan kecil torso hoodie.
+4. TANGAN DAN JARI HARUS LENGKAP. Perluas safe area kanvas; tidak boleh ada jari terpotong pada pose apa pun.
+5. WAJAH HARUS BERSIH. Hapus ghosting, sisa tumpukan, garis sketsa, dan bayangan yang tidak disengaja. Pertahankan shading anime yang lembut dan terkontrol.
+6. TARGET VISUAL ADALAH 2.5D: ilustrasi tetap 2D anime, tetapi perspektif, volume, hidden artwork, dan keyform dibuat agar head/body turn tampak berdimensi.
+7. LEMBAR TEKNIS TAMBAHAN ADALAH PANDUAN, BUKAN ASET FINAL. OpenCode/Antigravity harus membangun layer produksi yang bersih dan terpisah, bukan menyalin satu lembar referensi sebagai sprite.
+
+Jika ada konflik, urutan keputusan adalah: (a) referensi asli 00 untuk identitas; (b) Addendum ini untuk keputusan desain final; (c) README revisi untuk standar produksi; (d) lembar konsep lama hanya untuk informasi pendukung yang tidak bertentangan.

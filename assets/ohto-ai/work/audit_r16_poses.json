@@ -1,0 +1,8 @@
+[
+ { "name": "m30_set", "js": "(() => window.set(['Head Yaw (X)', -30]))()" },
+ { "name": "m30", "js": "" },
+ { "name": "zero_set", "js": "(() => window.set(['Head Yaw (X)', 0]))()" },
+ { "name": "zero", "js": "" },
+ { "name": "p30_set", "js": "(() => window.set(['Head Yaw (X)', 30]))()" },
+ { "name": "p30", "js": "" }
+]
